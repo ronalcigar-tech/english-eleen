@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2b6cb0" />
+  <title>English Quiz - الصف الخامس</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      margin: 0; padding: 14px; background: #f0f4f8; color: #1a202c;
+    }
+    header {
+      background: #2b6cb0; color: #fff; padding: 14px;
+      border-radius: 14px; text-align: center; font-weight: bold;
+      margin-bottom: 14px; font-size: 18px;
+    }
+    section {
+      background: #fff; padding: 14px; border-radius: 14px;
+      margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    h2 { margin-top: 0; font-size: 18px; color: #2b6cb0; }
+    input, select, button {
+      width: 100%; padding: 11px; margin: 6px 0;
+      border-radius: 10px; border: 1px solid #cbd5e0;
+      font-size: 16px; font-family: inherit;
+    }
+    button {
+      background: #2b6cb0; color: #fff; border: none;
+      cursor: pointer; font-weight: bold;
+    }
+    button:active { background: #1e4e8c; }
+    .q {
+      border-bottom: 1px solid #e2e8f0; padding: 12px 0;
+      text-align: left; direction: ltr;
+    }
+    .q p { margin: 0 0 8px; font-weight: bold; direction: ltr; }
+    label {
+      display: flex; align-items: center; gap: 8px;
+      margin: 6px 0; padding: 6px; background: #f7fafc;
+      border-radius: 8px; cursor: pointer;
+    }
+    label input { width: auto; margin: 0; }
+    .attempt {
+      border-bottom: 1px solid #e2e8f0; padding: 10px 0;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      background: #ebf8ff; color: #2b6cb0; font-weight: bold;
+    }
+    .ok { color: #2f855a; font-weight: bold; }
+    .bad { color: #c53030; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>English Quiz - الصف الخامس الابتدائي</header>
+
+  <section id="studentSection">
+    <h2>👩‍🎓 صفحة الطالبة</h2>
+    <input id="studentName" placeholder="اكتبي اسمك الأول" />
+    <select id="topicSelect"></select>
+    <select id="countSelect">
+      <option value="10">10 أسئلة (اختبار سريع)</option>
+      <option value="15">15 سؤال</option>
+      <option value="all">كل الأسئلة</option>
+    </select>
+    <button id="startBtn">ابدأ الاختبار</button>
+    <div id="quizArea"></div>
+    <div id="resultArea"></div>
+  </section>
+
+  <section id="parentSection">
+    <h2>👨‍👩‍👧 لوحة ولي الأمر</h2>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="أدخلي كلمة السر (PIN)" />
+    <button id="parentBtn">عرض نتائج بنتك</button>
+    <div id="parentArea"></div>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs,
+      query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGMm_kzmL22EVfH76hylhfGPsVVzFiih8",
+      authDomain: "english-eleen.firebaseapp.com",
+      projectId: "english-eleen",
+      storageBucket: "english-eleen.firebasestorage.app",
+      messagingSenderId: "718302534584",
+      appId: "1:718302534584:web:29f67679bf9908e79d8d4d",
+      measurementId: "G-83Q48GBKC6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const PARENT_PIN = "1234";
+
+    const QUESTION_BANK = [
+      { id: "q1", topic: "Vocabulary", question: "The Nile is the longest river in ___.", options: ["Egypt", "London", "Paris"], answer: 0 },
+      { id: "q2", topic: "Grammar", question: "My sister ___ her homework every day.", options: ["do", "does", "doing"], answer: 1 },
+      { id: "q3", topic: "Vocabulary", question: "We should eat fruits and ___ to stay healthy.", options: ["vegetables", "candy", "soda"], answer: 0 },
+      { id: "q4", topic: "Vocabulary", question: "Ahmed goes to school by ___.", options: ["bus", "plane", "boat"], answer: 0 },
+      { id: "q5", topic: "Grammar", question: "She is ___ dinner now.", options: ["cook", "cooking", "cooks"], answer: 1 },
+      { id: "q6", topic: "Vocabulary", question: "The opposite of 'big' is ___.", options: ["small", "tall", "long"], answer: 0 },
+      { id: "q7", topic: "Grammar", question: "I like ___ stories.", options: ["reading", "read", "reads"], answer: 0 },
+      { id: "q8", topic: "Vocabulary", question: "We sleep at ___.", options: ["night", "morning", "noon"], answer: 0 },
+      { id: "q9", topic: "Grammar", question: "They ___ football yesterday.", options: ["played", "play", "plays"], answer: 0 },
+      { id: "q10", topic: "Vocabulary", question: "A ___ gives us milk.", options: ["cow", "cat", "bird"], answer: 0 },
+      { id: "q11", topic: "Grammar", question: "What ___ your favourite animal?", options: ["is", "are", "am"], answer: 0 },
+      { id: "q12", topic: "Vocabulary", question: "A doctor works in a ___.", options: ["hospital", "school", "farm"], answer: 0 },
+      { id: "q13", topic: "Grammar", question: "There ___ four seasons in a year.", options: ["is", "are", "was"], answer: 1 },
+      { id: "q14", topic: "Vocabulary", question: "In winter, the weather is ___.", options: ["cold", "hot", "sunny"], answer: 0 },
+      { id: "q15", topic: "Grammar", question: "He ___ to school every morning.", options: ["go", "goes", "going"], answer: 1 },
+      { id: "q16", topic: "Vocabulary", question: "We use a ___ to write.", options: ["pen", "plate", "cup"], answer: 0 },
+      { id: "q17", topic: "Grammar", question: "I ___ a nice book yesterday.", options: ["read", "reads", "reading"], answer: 0 },
+      { id: "q18", topic: "Vocabulary", question: "The sun rises in the ___.", options: ["east", "west", "north"], answer: 0 },
+      { id: "q19", topic: "Grammar", question: "This is ___ apple.", options: ["a", "an", "the"], answer: 1 },
+      { id: "q20", topic: "Vocabulary", question: "Teachers work in a ___.", options: ["school", "shop", "bank"], answer: 0 },
+      { id: "q21", topic: "Grammar", question: "We ___ to the park last Friday.", options: ["went", "go", "goes"], answer: 0 },
+      { id: "q22", topic: "Vocabulary", question: "A ___ can fly.", options: ["bird", "fish", "dog"], answer: 0 },
+      { id: "q23", topic: "Grammar", question: "My father and I ___ football together.", options: ["play", "plays", "playing"], answer: 0 },
+      { id: "q24", topic: "Vocabulary", question: "We brush our ___ every morning.", options: ["teeth", "shoes", "books"], answer: 0 },
+      { id: "q25", topic: "Grammar", question: "How many ___ are there?", options: ["child", "children", "childs"], answer: 1 }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    let state = { student: "", questions: [], answers: [] };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function loadTopics() {
+      const topics = [...new Set(QUESTION_BANK.map(q => q.topic))];
+      $("topicSelect").innerHTML =
+        `<option value="all">كل الأقسام</option>` +
+        topics.map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+
+    function startQuiz() {
+      const name = $("studentName").value.trim();
+      if (!name) {
+        alert("اكتبي اسمك الأول أولاً");
+        return;
+      }
+      const topic = $("topicSelect").value;
+      const count = $("countSelect").value;
+
+      let qs = topic === "all" ? [...QUESTION_BANK] : QUESTION_BANK.filter(q => q.topic === topic);
+      qs = shuffle(qs);
+      if (count !== "all") qs = qs.slice(0, parseInt(count, 10));
+
+      state = {
+        student: name,
+        questions: qs,
+        answers: Array(qs.length).fill(null)
+      };
+
+      $("resultArea").innerHTML = "";
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      $("quizArea").innerHTML =
+        state.questions.map((q, i) => `
+          <div class="q">
+            <p>${i + 1}. ${q.question}</p>
+            ${q.options.map((opt, j) => `
+              <label>
+                <input type="radio" name="q${i}" value="${j}"
+                  onchange="window.__setAnswer(${i}, ${j})" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        `).join("") +
+        `<button id="submitBtn" style="margin-top:12px;">تسليم الإجابات</button>`;
+
+      $("submitBtn").onclick = submitQuiz;
+    }
+
+    window.__setAnswer = (i, j) => { state.answers[i] = j; };
+
+    async function submitQuiz() {
+      if (state.answers.includes(null)) {
+        if (!confirm("فيه أسئلة بدون إجابة. تحبي تسلمي؟")) return;
+      }
+
+      let score = 0;
+      state.questions.forEach((q, i) => {
+        if (state.answers[i] === q.answer) score++;
+      });
+      const total = state.questions.length;
+
+      $("resultArea").innerHTML =
+        `<h3>النتيجة: ${score} من ${total} 🎉</h3>` +
+        state.questions.map((q, i) => {
+          const ok = state.answers[i] === q.answer;
+          const chosen = state.answers[i] == null ? "لم تجب" : q.options[state.answers[i]];
+          return `
+            <div class="q">
+              <p>${i + 1}. ${q.question}</p>
+              <div class="${ok ? 'ok' : 'bad'}">
+                ${ok ? "✅ إجابة صحيحة" : `❌ إجابتك: ${chosen} — الصحيح: ${q.options[q.answer]}`}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      $("quizArea").innerHTML = "";
+
+      try {
+        await addDoc(collection(db, "attempts"), {
+          student: state.student,
+          score,
+          total,
+          answers: state.answers,
+          questionIds: state.questions.map(q => q.id),
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.error(e);
+        alert("تم التصحيح لكن لم يتم حفظ النتيجة في السحابة. تأكدي من الإنترنت أو قواعد Firestore.");
+      }
+    }
+
+    async function loadParent() {
+      if ($("pinInput").value !== PARENT_PIN) {
+        alert("كلمة السر غير صحيحة");
+        return;
+      }
+      $("parentArea").innerHTML = "جاري التحميل...";
+      try {
+        const q = query(collection(db, "attempts"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          $("parentArea").innerHTML = "<p>لا توجد محاولات مسجلة بعد.</p>";
+          return;
+        }
+        $("parentArea").innerHTML = snap.docs.map(doc => {
+          const x = doc.data();
+          const time = x.createdAt?.toDate?.().toLocaleString("ar-EG") || "";
+          return `
+            <div class="attempt">
+              <div><b>${x.student}</b> — <span class="badge">${x.score}/${x.total}</span></div>
+              <small>${time}</small>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        console.error(e);
+        $("parentArea").innerHTML = "<p class='bad'>حدث خطأ في تحميل النتائج. تأكدي من قواعد Firestore.</p>";
+      }
+    }
+
+    $("startBtn").addEventListener("click", startQuiz);
+    $("parentBtn").addEventListener("click", loadParent);
+    loadTopics();
+
+    const manifest = {
+      name: "English Quiz - الصف الخامس",
+      short_name: "English Quiz",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#ffffff",
+      theme_color: "#2b6cb0"
+    };
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(link);
+  </script>
+</body>
+</html>
