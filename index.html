@@ -65,11 +65,15 @@
   <script src="./bank_g5_science.js"></script>
   <script src="./bank_g5_arabic.js"></script>
   <script src="./bank_g5_social.js"></script>
+  <script src="./bank_g5_religion.js"></script>
+  <script src="./bank_g5_tech.js"></script>
   <script src="./bank_g3_math.js"></script>
   <script src="./bank_g3_english.js"></script>
   <script src="./bank_g3_science.js"></script>
   <script src="./bank_g3_arabic.js"></script>
   <script src="./bank_g3_discover.js"></script>
+  <script src="./bank_g3_religion.js"></script>
+  <script src="./bank_g3_tech.js"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -90,7 +94,7 @@
     const PARENT_PIN = "735296";
 
     const GRADE_LABELS = { g5: "الصف الخامس الابتدائي", g3: "الصف الثالث الابتدائي" };
-    const SUBJECT_LABELS = { english: "إنجليزي", math: "رياضيات", science: "علوم", arabic: "لغة عربية", social: "دراسات اجتماعية", discover: "اكتشف" };
+    const SUBJECT_LABELS = { english: "إنجليزي", math: "رياضيات", science: "علوم", arabic: "لغة عربية", social: "دراسات اجتماعية", discover: "اكتشف", religion: "التربية الدينية الإسلامية", tech: "التكنولوجيا" };
 
     const QUESTION_BANK = [];
     (window.RAW_QUEUES || []).forEach((block, bi) => {
