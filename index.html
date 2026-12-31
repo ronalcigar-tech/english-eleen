@@ -166,6 +166,13 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const normalizeName = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+    const nameMatches = (target, child) => {
+      const t = normalizeName(target), c = normalizeName(child);
+      if (!t) return true;
+      if (!c) return false;
+      if (t === c) return true;
+      return t.split(" ")[0] === c.split(" ")[0];
+    };
     const tsToMs = (v) => {
       if (!v) return 0;
       if (typeof v.toMillis === "function") return v.toMillis();
@@ -272,7 +279,7 @@
       const name = $("studentName").value.trim();
       if (!grade) { area.innerHTML = ""; return; }
       const matching = studentAssignments
-        .filter(a => a && a.grade === grade && (!a.targetName || (name && normalizeName(a.targetName) === normalizeName(name))))
+        .filter(a => a && a.grade === grade && nameMatches(a.targetName, name))
         .sort((a, b) => {
           const da = isAssignmentDone(a.id), db = isAssignmentDone(b.id);
           if (da !== db) return da ? 1 : -1;
@@ -325,7 +332,7 @@
       if (state.questions.length) { alert("خلصي الاختبار الحالي أولاً"); return; }
       const name = $("studentName").value.trim();
       if (!name) { alert("اكتبي اسمك الأول أولاً"); return; }
-      if (a.targetName && normalizeName(a.targetName) !== normalizeName(name)) { alert("هذا الامتحان مخصص لطالب آخر"); return; }
+      if (!nameMatches(a.targetName, name)) { alert("هذا الامتحان مخصص لطالب آخر"); return; }
       if (isAssignmentDone(a.id)) { alert("تم تسليم هذا الامتحان بالفعل"); return; }
       const startMs = tsToMs(a.startAt);
       if (Date.now() < startMs) { alert("الامتحان لسه مش متاح. يبدأ: " + formatDateTime(a.startAt)); return; }
@@ -527,8 +534,8 @@
       btn.disabled = true;
       let started = false;
       try {
-        const snap = await getDocs(query(ATTEMPTS_COL, where("student", "==", name)));
-        const attempts = snap.docs.map(d => d.data()).filter(x => x.kind !== ASSIGNMENT_KIND);
+        const snap = await getDocs(query(ATTEMPTS_COL, where("grade", "==", grade)));
+        const attempts = snap.docs.map(d => d.data()).filter(x => x.kind !== ASSIGNMENT_KIND && x.student && nameMatches(x.student, name));
         attempts.sort((a, b) => tsToMs(b.createdAt) - tsToMs(a.createdAt));
         const latest = new Map();
         attempts.forEach((a) => {
