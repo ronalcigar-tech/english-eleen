@@ -4,87 +4,76 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#2b6cb0" />
-  <title>English Quiz - الصف الخامس</title>
+  <title>بنك أسئلة الابتدائي - الثالث والخامس</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, Arial, sans-serif;
-      margin: 0; padding: 14px; background: #f0f4f8; color: #1a202c;
-    }
-    header {
-      background: #2b6cb0; color: #fff; padding: 14px;
-      border-radius: 14px; text-align: center; font-weight: bold;
-      margin-bottom: 14px; font-size: 18px;
-    }
-    section {
-      background: #fff; padding: 14px; border-radius: 14px;
-      margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
-    }
+    body { font-family: system-ui, -apple-system, Arial, sans-serif; margin: 0; padding: 14px; background: #f0f4f8; color: #1a202c; }
+    header { background: #2b6cb0; color: #fff; padding: 14px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 14px; font-size: 18px; }
+    section { background: #fff; padding: 14px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
     h2 { margin-top: 0; font-size: 18px; color: #2b6cb0; }
-    input, select, button {
-      width: 100%; padding: 11px; margin: 6px 0;
-      border-radius: 10px; border: 1px solid #cbd5e0;
-      font-size: 16px; font-family: inherit;
-    }
-    button {
-      background: #2b6cb0; color: #fff; border: none;
-      cursor: pointer; font-weight: bold;
-    }
-    button:active { background: #1e4e8c; }
-    .q {
-      border-bottom: 1px solid #e2e8f0; padding: 12px 0;
-      text-align: left; direction: ltr;
-    }
-    .q p { margin: 0 0 8px; font-weight: bold; direction: ltr; }
-    label {
-      display: flex; align-items: center; gap: 8px;
-      margin: 6px 0; padding: 6px; background: #f7fafc;
-      border-radius: 8px; cursor: pointer;
-    }
+    input, select, button { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid #cbd5e0; font-size: 16px; font-family: inherit; }
+    button { background: #2b6cb0; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    .q { border-bottom: 1px solid #e2e8f0; padding: 12px 0; text-align: start; }
+    .q p { margin: 0 0 8px; font-weight: bold; }
+    label { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 8px; background: #f7fafc; border-radius: 8px; cursor: pointer; }
     label input { width: auto; margin: 0; }
-    .attempt {
-      border-bottom: 1px solid #e2e8f0; padding: 10px 0;
-    }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 6px;
-      background: #ebf8ff; color: #2b6cb0; font-weight: bold;
-    }
+    .attempt { border-bottom: 1px solid #e2e8f0; padding: 10px 0; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #ebf8ff; color: #2b6cb0; font-weight: bold; }
+    .meta { font-size: 13px; color: #4a5568; margin-bottom: 4px; }
     .ok { color: #2f855a; font-weight: bold; }
     .bad { color: #c53030; font-weight: bold; }
   </style>
 </head>
 <body>
-  <header>English Quiz - الصف الخامس الابتدائي</header>
+  <header>بنك أسئلة الابتدائي - الثالث والخامس</header>
 
-  <section id="studentSection">
+  <section>
     <h2>👩‍🎓 صفحة الطالبة</h2>
     <input id="studentName" placeholder="اكتبي اسمك الأول" />
+    <select id="gradeSelect"></select>
+    <select id="subjectSelect"></select>
     <select id="topicSelect"></select>
     <select id="countSelect">
       <option value="10">10 أسئلة (اختبار سريع)</option>
       <option value="20">20 سؤال</option>
       <option value="30">30 سؤال</option>
       <option value="50">50 سؤال</option>
-      <option value="all">كل الأسئلة (90)</option>
+      <option value="100">100 سؤال</option>
+      <option value="all">كل الأسئلة</option>
     </select>
     <button id="startBtn">ابدأ الاختبار</button>
     <div id="quizArea"></div>
     <div id="resultArea"></div>
   </section>
 
-  <section id="parentSection">
+  <section>
     <h2>👨‍👩‍👧 لوحة ولي الأمر</h2>
-    <input id="pinInput" type="password" inputmode="numeric" placeholder="أدخلي كلمة السر (PIN)" />
-    <button id="parentBtn">عرض نتائج بنتك</button>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="كلمة السر (PIN)" />
+    <button id="parentBtn">عرض النتائج</button>
     <div id="parentArea"></div>
   </section>
 
+  <!-- تحميل ملفات بنوك الأسئلة (الموجود منها فقط يعمل، والمفقود لا يؤثر) -->
+  <script>
+    window.RAW_QUEUES = [];
+    window.addBank = function(grade, subject, list) {
+      window.RAW_QUEUES.push({ grade, subject, list });
+    };
+  </script>
+  <script src="./bank_g5_math.js"></script>
+  <script src="./bank_g5_english.js"></script>
+  <script src="./bank_g5_science.js"></script>
+  <script src="./bank_g5_arabic.js"></script>
+  <script src="./bank_g5_social.js"></script>
+  <script src="./bank_g3_math.js"></script>
+  <script src="./bank_g3_english.js"></script>
+  <script src="./bank_g3_science.js"></script>
+  <script src="./bank_g3_arabic.js"></script>
+  <script src="./bank_g3_discover.js"></script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import {
-      getFirestore, collection, addDoc, getDocs,
-      query, orderBy, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDGMm_kzmL22EVfH76hylhfGPsVVzFiih8",
@@ -98,111 +87,29 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const PARENT_PIN = "735296";
 
-    const PARENT_PIN = "1234";
+    const GRADE_LABELS = { g5: "الصف الخامس الابتدائي", g3: "الصف الثالث الابتدائي" };
+    const SUBJECT_LABELS = { english: "إنجليزي", math: "رياضيات", science: "علوم", arabic: "لغة عربية", social: "دراسات اجتماعية", discover: "اكتشف" };
 
-    const QUESTION_BANK = [
-      // ================= VOCABULARY (1-30) =================
-      { id: "q1", topic: "Vocabulary", question: "The Nile is the longest river in ___.", options: ["Egypt", "London", "Paris"], answer: 0 },
-      { id: "q2", topic: "Vocabulary", question: "We should eat fruits and ___ to stay healthy.", options: ["vegetables", "candy", "soda"], answer: 0 },
-      { id: "q3", topic: "Vocabulary", question: "A doctor works in a ___.", options: ["hospital", "school", "farm"], answer: 0 },
-      { id: "q4", topic: "Vocabulary", question: "In winter, the weather is ___.", options: ["cold", "hot", "sunny"], answer: 0 },
-      { id: "q5", topic: "Vocabulary", question: "Teachers work in a ___.", options: ["school", "shop", "bank"], answer: 0 },
-      { id: "q6", topic: "Vocabulary", question: "A ___ can fly.", options: ["bird", "fish", "dog"], answer: 0 },
-      { id: "q7", topic: "Vocabulary", question: "We brush our ___ every morning.", options: ["teeth", "shoes", "books"], answer: 0 },
-      { id: "q8", topic: "Vocabulary", question: "The opposite of 'big' is ___.", options: ["small", "tall", "long"], answer: 0 },
-      { id: "q9", topic: "Vocabulary", question: "A ___ gives us milk.", options: ["cow", "cat", "bird"], answer: 0 },
-      { id: "q10", topic: "Vocabulary", question: "We sleep at ___.", options: ["night", "morning", "noon"], answer: 0 },
-      { id: "q11", topic: "Vocabulary", question: "The sun rises in the ___.", options: ["east", "west", "north"], answer: 0 },
-      { id: "q12", topic: "Vocabulary", question: "We use a ___ to write.", options: ["pen", "plate", "cup"], answer: 0 },
-      { id: "q13", topic: "Vocabulary", question: "Crocodiles eat only ___ and birds.", options: ["fish", "meat", "grass"], answer: 0 },
-      { id: "q14", topic: "Vocabulary", question: "The floods brought water and ___ to the land.", options: ["rich soil", "sand", "rocks"], answer: 0 },
-      { id: "q15", topic: "Vocabulary", question: "Koshari is a tasty ___ meal.", options: ["Egyptian", "French", "Italian"], answer: 0 },
-      { id: "q16", topic: "Vocabulary", question: "My dad buys fresh bread from the ___.", options: ["bakery", "library", "hospital"], answer: 0 },
-      { id: "q17", topic: "Vocabulary", question: "We can buy groceries from the ___.", options: ["supermarket", "bank", "school"], answer: 0 },
-      { id: "q18", topic: "Vocabulary", question: "A new ___ park has rides and games.", options: ["theme", "car", "book"], answer: 0 },
-      { id: "q19", topic: "Vocabulary", question: "Koshari has rice, pasta, and ___.", options: ["lentils", "cheese", "butter"], answer: 0 },
-      { id: "q20", topic: "Vocabulary", question: "Dakka is a type of ___.", options: ["sauce", "bread", "meat"], answer: 0 },
-      { id: "q21", topic: "Vocabulary", question: "The opposite of 'tall' is ___.", options: ["short", "long", "wide"], answer: 0 },
-      { id: "q22", topic: "Vocabulary", question: "The opposite of 'hot' is ___.", options: ["cold", "warm", "dry"], answer: 0 },
-      { id: "q23", topic: "Vocabulary", question: "The opposite of 'fast' is ___.", options: ["slow", "quick", "high"], answer: 0 },
-      { id: "q24", topic: "Vocabulary", question: "A place to read and borrow books is a ___.", options: ["library", "bakery", "pharmacy"], answer: 0 },
-      { id: "q25", topic: "Vocabulary", question: "A pharmacist works in a ___.", options: ["pharmacy", "farm", "park"], answer: 0 },
-      { id: "q26", topic: "Vocabulary", question: "In summer, the weather is ___.", options: ["hot", "cold", "snowy"], answer: 0 },
-      { id: "q27", topic: "Vocabulary", question: "We use a ___ to eat soup.", options: ["spoon", "fork", "knife"], answer: 0 },
-      { id: "q28", topic: "Vocabulary", question: "Plants need water and ___ to grow.", options: ["sunlight", "darkness", "plastic"], answer: 0 },
-      { id: "q29", topic: "Vocabulary", question: "Playing sports regularly ___ stress.", options: ["reduces", "increases", "grows"], answer: 0 },
-      { id: "q30", topic: "Vocabulary", question: "People add ___ onions on top of Koshari.", options: ["crispy", "raw", "boiled"], answer: 0 },
-
-      // ================= GRAMMAR (31-60) =================
-      { id: "q31", topic: "Grammar", question: "My sister ___ her homework every day.", options: ["do", "does", "doing"], answer: 1 },
-      { id: "q32", topic: "Grammar", question: "She is ___ dinner now.", options: ["cook", "cooking", "cooks"], answer: 1 },
-      { id: "q33", topic: "Grammar", question: "I like ___ stories.", options: ["reading", "read", "reads"], answer: 0 },
-      { id: "q34", topic: "Grammar", question: "They ___ football yesterday.", options: ["played", "play", "plays"], answer: 0 },
-      { id: "q35", topic: "Grammar", question: "What ___ your favourite animal?", options: ["is", "are", "am"], answer: 0 },
-      { id: "q36", topic: "Grammar", question: "There ___ four seasons in a year.", options: ["is", "are", "was"], answer: 1 },
-      { id: "q37", topic: "Grammar", question: "He ___ to school every morning.", options: ["go", "goes", "going"], answer: 1 },
-      { id: "q38", topic: "Grammar", question: "I ___ a nice book yesterday.", options: ["read", "reads", "reading"], answer: 0 },
-      { id: "q39", topic: "Grammar", question: "This is ___ apple.", options: ["a", "an", "the"], answer: 1 },
-      { id: "q40", topic: "Grammar", question: "We ___ to the park last Friday.", options: ["went", "go", "goes"], answer: 0 },
-      { id: "q41", topic: "Grammar", question: "My father and I ___ football together.", options: ["play", "plays", "playing"], answer: 0 },
-      { id: "q42", topic: "Grammar", question: "How many ___ are there?", options: ["child", "children", "childs"], answer: 1 },
-      { id: "q43", topic: "Grammar", question: "We play every day ___ 8:30.", options: ["at", "on", "in"], answer: 0 },
-      { id: "q44", topic: "Grammar", question: "Omar will buy ___ apples for the picnic.", options: ["some", "a", "an"], answer: 0 },
-      { id: "q45", topic: "Grammar", question: "She ___ like milk.", options: ["doesn't", "don't", "isn't"], answer: 0 },
-      { id: "q46", topic: "Grammar", question: "There isn't ___ water in the bottle.", options: ["any", "some", "a"], answer: 0 },
-      { id: "q47", topic: "Grammar", question: "Were you at school yesterday? Yes, I ___.", options: ["was", "were", "am"], answer: 0 },
-      { id: "q48", topic: "Grammar", question: "Cairo is the ___ city in Egypt.", options: ["biggest", "bigger", "big"], answer: 0 },
-      { id: "q49", topic: "Grammar", question: "We ___ drink a lot of water.", options: ["should", "shouldn't", "don't"], answer: 0 },
-      { id: "q50", topic: "Grammar", question: "Yesterday, she ___ her grandma.", options: ["visited", "visits", "visit"], answer: 0 },
-      { id: "q51", topic: "Grammar", question: "Look! The children ___ in the garden now.", options: ["are playing", "play", "played"], answer: 0 },
-      { id: "q52", topic: "Grammar", question: "My mother ___ delicious food every Friday.", options: ["cooks", "cook", "cooking"], answer: 0 },
-      { id: "q53", topic: "Grammar", question: "Where ___ you go last summer?", options: ["did", "do", "are"], answer: 0 },
-      { id: "q54", topic: "Grammar", question: "I have a pencil and ___ eraser.", options: ["an", "a", "the"], answer: 0 },
-      { id: "q55", topic: "Grammar", question: "The cat is ___ the table.", options: ["under", "in", "at"], answer: 0 },
-      { id: "q56", topic: "Grammar", question: "We ___ go to school yesterday because it was Friday.", options: ["didn't", "don't", "aren't"], answer: 0 },
-      { id: "q57", topic: "Grammar", question: "He is ___ than his brother.", options: ["taller", "tallest", "tall"], answer: 0 },
-      { id: "q58", topic: "Grammar", question: "___ eat too much candy.", options: ["Don't", "Doesn't", "Not"], answer: 0 },
-      { id: "q59", topic: "Grammar", question: "I ___ my homework two hours ago.", options: ["finished", "finish", "finishing"], answer: 0 },
-      { id: "q60", topic: "Grammar", question: "They ___ happy at the party last night.", options: ["were", "was", "are"], answer: 0 },
-
-      // ================= READING & COMPLETION (61-80) =================
-      { id: "q61", topic: "Reading", question: "Koshari has rice, pasta, lentils, ___, and crispy onions.", options: ["chickpeas", "chocolate", "bananas"], answer: 0 },
-      { id: "q62", topic: "Reading", question: "First, you cook the rice and ___ to make Koshari.", options: ["pasta", "meat", "fish"], answer: 0 },
-      { id: "q63", topic: "Reading", question: "Onions turn brown and ___ when fried in oil.", options: ["crunchy", "soft", "wet"], answer: 0 },
-      { id: "q64", topic: "Reading", question: "Koshari is very popular in ___.", options: ["Egypt", "Italy", "France"], answer: 0 },
-      { id: "q65", topic: "Reading", question: "The river gives water to the ___.", options: ["plants", "rocks", "cars"], answer: 0 },
-      { id: "q66", topic: "Reading", question: "The ___ helps the plants grow.", options: ["sun", "moon", "wind"], answer: 0 },
-      { id: "q67", topic: "Reading", question: "People in Egypt enjoy ___ from the Nile.", options: ["fish", "milk", "apples"], answer: 0 },
-      { id: "q68", topic: "Reading", question: "Crocodiles live in the ___.", options: ["Nile", "desert", "sky"], answer: 0 },
-      { id: "q69", topic: "Reading", question: "Complete: To stay healthy, you should eat fruits and ___.", options: ["vegetables", "candy", "soda"], answer: 0 },
-      { id: "q70", topic: "Reading", question: "Complete: You also need to do ___ every day.", options: ["exercise", "homework", "shopping"], answer: 0 },
-      { id: "q71", topic: "Reading", question: "Complete: Get enough ___ to keep your body strong.", options: ["sleep", "sugar", "noise"], answer: 0 },
-      { id: "q72", topic: "Reading", question: "Complete: Ahmed goes to school by ___.", options: ["bus", "plane", "boat"], answer: 0 },
-      { id: "q73", topic: "Reading", question: "Complete: His favourite subject is ___ because he likes animals and plants.", options: ["Science", "Maths", "Art"], answer: 0 },
-      { id: "q74", topic: "Reading", question: "Complete: In the evening, Ahmed does his ___ and reads a story.", options: ["homework", "dishes", "shopping"], answer: 0 },
-      { id: "q75", topic: "Reading", question: "Complete: My dad likes buying fresh bread from the ___ every morning.", options: ["bakery", "hospital", "bank"], answer: 0 },
-      { id: "q76", topic: "Reading", question: "Complete: We have so many places to go to in our ___.", options: ["community", "bedroom", "pocket"], answer: 0 },
-      { id: "q77", topic: "Reading", question: "Complete: All animals in the river have an important ___.", options: ["role", "toy", "game"], answer: 0 },
-      { id: "q78", topic: "Reading", question: "Complete: We must protect the river and its ___.", options: ["life", "sand", "ships"], answer: 0 },
-      { id: "q79", topic: "Reading", question: "Complete: Dakka sauce makes Koshari ___.", options: ["spicy", "sweet", "sour"], answer: 0 },
-      { id: "q80", topic: "Reading", question: "Complete: Chickpeas are added ___ top of Koshari.", options: ["on", "under", "in"], answer: 0 },
-
-      // ================= LISTENING & WRITING (81-90) =================
-      { id: "q81", topic: "Writing", question: "True or False: Crocodiles eat only fish and birds.", options: ["True", "False"], answer: 0 },
-      { id: "q82", topic: "Writing", question: "True or False: Many animals hunt the crocodiles in the Nile.", options: ["True", "False"], answer: 1 },
-      { id: "q83", topic: "Writing", question: "True or False: All animals in the river have an important role.", options: ["True", "False"], answer: 0 },
-      { id: "q84", topic: "Writing", question: "True or False: We must protect the river and its life.", options: ["True", "False"], answer: 0 },
-      { id: "q85", topic: "Writing", question: "Choose the correct sentence:", options: ["I like reading stories.", "I like read stories.", "I likes reading stories."], answer: 0 },
-      { id: "q86", topic: "Writing", question: "Choose the correct sentence:", options: ["Ali goes to school every day.", "Ali go to school every day.", "Ali going to school every day."], answer: 0 },
-      { id: "q87", topic: "Writing", question: "Choose the correct sentence:", options: ["She is cooking dinner now.", "She cook dinner now.", "She cooks dinner now."], answer: 0 },
-      { id: "q88", topic: "Writing", question: "Choose the correct sentence:", options: ["They played football yesterday.", "They plays football yesterday.", "They play football yesterday."], answer: 0 },
-      { id: "q89", topic: "Writing", question: "Choose the correct spelling:", options: ["vegetables", "vetgetables", "vegitables"], answer: 0 },
-      { id: "q90", topic: "Writing", question: "Choose the correct spelling:", options: ["healthy", "helthy", "healthey"], answer: 0 }
-    ];
+    const QUESTION_BANK = [];
+    (window.RAW_QUEUES || []).forEach((block, bi) => {
+      (block.list || []).forEach((item, j) => {
+        const [topic, question, optsStr, ans] = item;
+        QUESTION_BANK.push({
+          id: `${block.grade}_${block.subject}_${bi}_${j}`,
+          grade: block.grade,
+          subject: block.subject,
+          topic,
+          question,
+          options: String(optsStr).split("|"),
+          answer: Number(ans)
+        });
+      });
+    });
 
     const $ = (id) => document.getElementById(id);
-    let state = { student: "", questions: [], answers: [] };
+    let state = { student: "", grade: "", subject: "", topic: "", questions: [], answers: [] };
 
     function shuffle(arr) {
       const a = [...arr];
@@ -213,53 +120,63 @@
       return a;
     }
 
+    function loadGrades() {
+      const grades = [...new Set(QUESTION_BANK.map(q => q.grade))];
+      if (!grades.length) {
+        $("gradeSelect").innerHTML = "<option>لا توجد أسئلة</option>";
+        return;
+      }
+      $("gradeSelect").innerHTML = grades.map(g => `<option value="${g}">${GRADE_LABELS[g] || g}</option>`).join("");
+      loadSubjects();
+    }
+
+    function loadSubjects() {
+      const grade = $("gradeSelect").value;
+      const subjects = [...new Set(QUESTION_BANK.filter(q => q.grade === grade).map(q => q.subject))];
+      $("subjectSelect").innerHTML = subjects.map(s => `<option value="${s}">${SUBJECT_LABELS[s] || s}</option>`).join("");
+      loadTopics();
+    }
+
     function loadTopics() {
-      const topics = [...new Set(QUESTION_BANK.map(q => q.topic))];
-      $("topicSelect").innerHTML =
-        `<option value="all">كل الأقسام</option>` +
-        topics.map(t => `<option value="${t}">${t}</option>`).join("");
+      const grade = $("gradeSelect").value;
+      const subject = $("subjectSelect").value;
+      const topics = [...new Set(QUESTION_BANK.filter(q => q.grade === grade && q.subject === subject).map(q => q.topic))];
+      $("topicSelect").innerHTML = `<option value="all">كل الأقسام</option>` + topics.map(t => `<option value="${t}">${t}</option>`).join("");
     }
 
     function startQuiz() {
       const name = $("studentName").value.trim();
-      if (!name) {
-        alert("اكتبي اسمك الأول أولاً");
-        return;
-      }
+      if (!name) { alert("اكتبي اسمك الأول أولاً"); return; }
+      const grade = $("gradeSelect").value;
+      const subject = $("subjectSelect").value;
       const topic = $("topicSelect").value;
       const count = $("countSelect").value;
 
-      let qs = topic === "all" ? [...QUESTION_BANK] : QUESTION_BANK.filter(q => q.topic === topic);
+      let qs = QUESTION_BANK.filter(q => q.grade === grade && q.subject === subject);
+      if (topic !== "all") qs = qs.filter(q => q.topic === topic);
       qs = shuffle(qs);
       if (count !== "all") qs = qs.slice(0, parseInt(count, 10));
 
-      state = {
-        student: name,
-        questions: qs,
-        answers: Array(qs.length).fill(null)
-      };
+      if (!qs.length) { alert("لا توجد أسئلة لهذا الاختيار"); return; }
 
+      state = { student: name, grade, subject, topic, questions: qs, answers: Array(qs.length).fill(null) };
       $("resultArea").innerHTML = "";
       renderQuiz();
       window.scrollTo({ top: 200, behavior: "smooth" });
     }
 
     function renderQuiz() {
-      $("quizArea").innerHTML =
-        state.questions.map((q, i) => `
-          <div class="q">
-            <p>${i + 1}. ${q.question}</p>
-            ${q.options.map((opt, j) => `
-              <label>
-                <input type="radio" name="q${i}" value="${j}"
-                  onchange="window.__setAnswer(${i}, ${j})" />
-                <span>${opt}</span>
-              </label>
-            `).join("")}
-          </div>
-        `).join("") +
-        `<button id="submitBtn" style="margin-top:12px;">تسليم الإجابات</button>`;
-
+      $("quizArea").innerHTML = state.questions.map((q, i) => `
+        <div class="q" dir="auto">
+          <p dir="auto">${i + 1}. ${q.question}</p>
+          ${q.options.map((opt, j) => `
+            <label dir="auto">
+              <input type="radio" name="q${i}" value="${j}" onchange="window.__setAnswer(${i}, ${j})" />
+              <span>${opt}</span>
+            </label>
+          `).join("")}
+        </div>
+      `).join("") + `<button id="submitBtn" style="margin-top:12px;">تسليم الإجابات</button>`;
       $("submitBtn").onclick = submitQuiz;
     }
 
@@ -269,11 +186,8 @@
       if (state.answers.includes(null)) {
         if (!confirm("فيه أسئلة بدون إجابة. تحبي تسلمي؟")) return;
       }
-
       let score = 0;
-      state.questions.forEach((q, i) => {
-        if (state.answers[i] === q.answer) score++;
-      });
+      state.questions.forEach((q, i) => { if (state.answers[i] === q.answer) score++; });
       const total = state.questions.length;
 
       $("resultArea").innerHTML =
@@ -282,9 +196,9 @@
           const ok = state.answers[i] === q.answer;
           const chosen = state.answers[i] == null ? "لم تجب" : q.options[state.answers[i]];
           return `
-            <div class="q">
-              <p>${i + 1}. ${q.question}</p>
-              <div class="${ok ? 'ok' : 'bad'}">
+            <div class="q" dir="auto">
+              <p dir="auto">${i + 1}. ${q.question}</p>
+              <div class="${ok ? 'ok' : 'bad'}" dir="auto">
                 ${ok ? "✅ إجابة صحيحة" : `❌ إجابتك: ${chosen} — الصحيح: ${q.options[q.answer]}`}
               </div>
             </div>
@@ -297,6 +211,9 @@
       try {
         await addDoc(collection(db, "attempts"), {
           student: state.student,
+          grade: state.grade,
+          subject: state.subject,
+          topic: state.topic,
           score,
           total,
           answers: state.answers,
@@ -305,55 +222,34 @@
         });
       } catch (e) {
         console.error(e);
-        alert("تم التصحيح لكن لم يتم حفظ النتيجة في السحابة. تأكدي من الإنترنت أو قواعد Firestore.");
+        alert("تم التصحيح لكن لم يتم حفظ النتيجة في السحابة.");
       }
     }
 
     async function loadParent() {
-      if ($("pinInput").value !== PARENT_PIN) {
-        alert("كلمة السر غير صحيحة");
-        return;
-      }
+      if ($("pinInput").value !== PARENT_PIN) { alert("كلمة السر غير صحيحة"); return; }
       $("parentArea").innerHTML = "جاري التحميل...";
       try {
         const q = query(collection(db, "attempts"), orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
-        if (snap.empty) {
-          $("parentArea").innerHTML = "<p>لا توجد محاولات مسجلة بعد.</p>";
-          return;
-        }
+        if (snap.empty) { $("parentArea").innerHTML = "<p>لا توجد محاولات مسجلة بعد.</p>"; return; }
         $("parentArea").innerHTML = snap.docs.map(doc => {
           const x = doc.data();
           const time = x.createdAt?.toDate?.().toLocaleString("ar-EG") || "";
-          return `
-            <div class="attempt">
-              <div><b>${x.student}</b> — <span class="badge">${x.score}/${x.total}</span></div>
-              <small>${time}</small>
-            </div>
-          `;
+          const meta = [GRADE_LABELS[x.grade] || x.grade, SUBJECT_LABELS[x.subject] || x.subject].filter(Boolean).join(" - ");
+          return `<div class="attempt"><div class="meta">${meta}</div><div><b>${x.student}</b> — <span class="badge">${x.score}/${x.total}</span></div><small>${time}</small></div>`;
         }).join("");
       } catch (e) {
         console.error(e);
-        $("parentArea").innerHTML = "<p class='bad'>حدث خطأ في تحميل النتائج. تأكدي من قواعد Firestore.</p>";
+        $("parentArea").innerHTML = "<p class='bad'>حدث خطأ في تحميل النتائج.</p>";
       }
     }
 
+    $("gradeSelect").addEventListener("change", loadSubjects);
+    $("subjectSelect").addEventListener("change", loadTopics);
     $("startBtn").addEventListener("click", startQuiz);
     $("parentBtn").addEventListener("click", loadParent);
-    loadTopics();
-
-    const manifest = {
-      name: "English Quiz - الصف الخامس",
-      short_name: "English Quiz",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#ffffff",
-      theme_color: "#2b6cb0"
-    };
-    const link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
-    document.head.appendChild(link);
+    loadGrades();
   </script>
 </body>
 </html>
