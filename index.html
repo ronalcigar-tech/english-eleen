@@ -62,8 +62,10 @@
     <select id="topicSelect"></select>
     <select id="countSelect">
       <option value="10">10 أسئلة (اختبار سريع)</option>
-      <option value="15">15 سؤال</option>
-      <option value="all">كل الأسئلة</option>
+      <option value="20">20 سؤال</option>
+      <option value="30">30 سؤال</option>
+      <option value="50">50 سؤال</option>
+      <option value="all">كل الأسئلة (90)</option>
     </select>
     <button id="startBtn">ابدأ الاختبار</button>
     <div id="quizArea"></div>
@@ -100,31 +102,103 @@
     const PARENT_PIN = "1234";
 
     const QUESTION_BANK = [
+      // ================= VOCABULARY (1-30) =================
       { id: "q1", topic: "Vocabulary", question: "The Nile is the longest river in ___.", options: ["Egypt", "London", "Paris"], answer: 0 },
-      { id: "q2", topic: "Grammar", question: "My sister ___ her homework every day.", options: ["do", "does", "doing"], answer: 1 },
-      { id: "q3", topic: "Vocabulary", question: "We should eat fruits and ___ to stay healthy.", options: ["vegetables", "candy", "soda"], answer: 0 },
-      { id: "q4", topic: "Vocabulary", question: "Ahmed goes to school by ___.", options: ["bus", "plane", "boat"], answer: 0 },
-      { id: "q5", topic: "Grammar", question: "She is ___ dinner now.", options: ["cook", "cooking", "cooks"], answer: 1 },
-      { id: "q6", topic: "Vocabulary", question: "The opposite of 'big' is ___.", options: ["small", "tall", "long"], answer: 0 },
-      { id: "q7", topic: "Grammar", question: "I like ___ stories.", options: ["reading", "read", "reads"], answer: 0 },
-      { id: "q8", topic: "Vocabulary", question: "We sleep at ___.", options: ["night", "morning", "noon"], answer: 0 },
-      { id: "q9", topic: "Grammar", question: "They ___ football yesterday.", options: ["played", "play", "plays"], answer: 0 },
-      { id: "q10", topic: "Vocabulary", question: "A ___ gives us milk.", options: ["cow", "cat", "bird"], answer: 0 },
-      { id: "q11", topic: "Grammar", question: "What ___ your favourite animal?", options: ["is", "are", "am"], answer: 0 },
-      { id: "q12", topic: "Vocabulary", question: "A doctor works in a ___.", options: ["hospital", "school", "farm"], answer: 0 },
-      { id: "q13", topic: "Grammar", question: "There ___ four seasons in a year.", options: ["is", "are", "was"], answer: 1 },
-      { id: "q14", topic: "Vocabulary", question: "In winter, the weather is ___.", options: ["cold", "hot", "sunny"], answer: 0 },
-      { id: "q15", topic: "Grammar", question: "He ___ to school every morning.", options: ["go", "goes", "going"], answer: 1 },
-      { id: "q16", topic: "Vocabulary", question: "We use a ___ to write.", options: ["pen", "plate", "cup"], answer: 0 },
-      { id: "q17", topic: "Grammar", question: "I ___ a nice book yesterday.", options: ["read", "reads", "reading"], answer: 0 },
-      { id: "q18", topic: "Vocabulary", question: "The sun rises in the ___.", options: ["east", "west", "north"], answer: 0 },
-      { id: "q19", topic: "Grammar", question: "This is ___ apple.", options: ["a", "an", "the"], answer: 1 },
-      { id: "q20", topic: "Vocabulary", question: "Teachers work in a ___.", options: ["school", "shop", "bank"], answer: 0 },
-      { id: "q21", topic: "Grammar", question: "We ___ to the park last Friday.", options: ["went", "go", "goes"], answer: 0 },
-      { id: "q22", topic: "Vocabulary", question: "A ___ can fly.", options: ["bird", "fish", "dog"], answer: 0 },
-      { id: "q23", topic: "Grammar", question: "My father and I ___ football together.", options: ["play", "plays", "playing"], answer: 0 },
-      { id: "q24", topic: "Vocabulary", question: "We brush our ___ every morning.", options: ["teeth", "shoes", "books"], answer: 0 },
-      { id: "q25", topic: "Grammar", question: "How many ___ are there?", options: ["child", "children", "childs"], answer: 1 }
+      { id: "q2", topic: "Vocabulary", question: "We should eat fruits and ___ to stay healthy.", options: ["vegetables", "candy", "soda"], answer: 0 },
+      { id: "q3", topic: "Vocabulary", question: "A doctor works in a ___.", options: ["hospital", "school", "farm"], answer: 0 },
+      { id: "q4", topic: "Vocabulary", question: "In winter, the weather is ___.", options: ["cold", "hot", "sunny"], answer: 0 },
+      { id: "q5", topic: "Vocabulary", question: "Teachers work in a ___.", options: ["school", "shop", "bank"], answer: 0 },
+      { id: "q6", topic: "Vocabulary", question: "A ___ can fly.", options: ["bird", "fish", "dog"], answer: 0 },
+      { id: "q7", topic: "Vocabulary", question: "We brush our ___ every morning.", options: ["teeth", "shoes", "books"], answer: 0 },
+      { id: "q8", topic: "Vocabulary", question: "The opposite of 'big' is ___.", options: ["small", "tall", "long"], answer: 0 },
+      { id: "q9", topic: "Vocabulary", question: "A ___ gives us milk.", options: ["cow", "cat", "bird"], answer: 0 },
+      { id: "q10", topic: "Vocabulary", question: "We sleep at ___.", options: ["night", "morning", "noon"], answer: 0 },
+      { id: "q11", topic: "Vocabulary", question: "The sun rises in the ___.", options: ["east", "west", "north"], answer: 0 },
+      { id: "q12", topic: "Vocabulary", question: "We use a ___ to write.", options: ["pen", "plate", "cup"], answer: 0 },
+      { id: "q13", topic: "Vocabulary", question: "Crocodiles eat only ___ and birds.", options: ["fish", "meat", "grass"], answer: 0 },
+      { id: "q14", topic: "Vocabulary", question: "The floods brought water and ___ to the land.", options: ["rich soil", "sand", "rocks"], answer: 0 },
+      { id: "q15", topic: "Vocabulary", question: "Koshari is a tasty ___ meal.", options: ["Egyptian", "French", "Italian"], answer: 0 },
+      { id: "q16", topic: "Vocabulary", question: "My dad buys fresh bread from the ___.", options: ["bakery", "library", "hospital"], answer: 0 },
+      { id: "q17", topic: "Vocabulary", question: "We can buy groceries from the ___.", options: ["supermarket", "bank", "school"], answer: 0 },
+      { id: "q18", topic: "Vocabulary", question: "A new ___ park has rides and games.", options: ["theme", "car", "book"], answer: 0 },
+      { id: "q19", topic: "Vocabulary", question: "Koshari has rice, pasta, and ___.", options: ["lentils", "cheese", "butter"], answer: 0 },
+      { id: "q20", topic: "Vocabulary", question: "Dakka is a type of ___.", options: ["sauce", "bread", "meat"], answer: 0 },
+      { id: "q21", topic: "Vocabulary", question: "The opposite of 'tall' is ___.", options: ["short", "long", "wide"], answer: 0 },
+      { id: "q22", topic: "Vocabulary", question: "The opposite of 'hot' is ___.", options: ["cold", "warm", "dry"], answer: 0 },
+      { id: "q23", topic: "Vocabulary", question: "The opposite of 'fast' is ___.", options: ["slow", "quick", "high"], answer: 0 },
+      { id: "q24", topic: "Vocabulary", question: "A place to read and borrow books is a ___.", options: ["library", "bakery", "pharmacy"], answer: 0 },
+      { id: "q25", topic: "Vocabulary", question: "A pharmacist works in a ___.", options: ["pharmacy", "farm", "park"], answer: 0 },
+      { id: "q26", topic: "Vocabulary", question: "In summer, the weather is ___.", options: ["hot", "cold", "snowy"], answer: 0 },
+      { id: "q27", topic: "Vocabulary", question: "We use a ___ to eat soup.", options: ["spoon", "fork", "knife"], answer: 0 },
+      { id: "q28", topic: "Vocabulary", question: "Plants need water and ___ to grow.", options: ["sunlight", "darkness", "plastic"], answer: 0 },
+      { id: "q29", topic: "Vocabulary", question: "Playing sports regularly ___ stress.", options: ["reduces", "increases", "grows"], answer: 0 },
+      { id: "q30", topic: "Vocabulary", question: "People add ___ onions on top of Koshari.", options: ["crispy", "raw", "boiled"], answer: 0 },
+
+      // ================= GRAMMAR (31-60) =================
+      { id: "q31", topic: "Grammar", question: "My sister ___ her homework every day.", options: ["do", "does", "doing"], answer: 1 },
+      { id: "q32", topic: "Grammar", question: "She is ___ dinner now.", options: ["cook", "cooking", "cooks"], answer: 1 },
+      { id: "q33", topic: "Grammar", question: "I like ___ stories.", options: ["reading", "read", "reads"], answer: 0 },
+      { id: "q34", topic: "Grammar", question: "They ___ football yesterday.", options: ["played", "play", "plays"], answer: 0 },
+      { id: "q35", topic: "Grammar", question: "What ___ your favourite animal?", options: ["is", "are", "am"], answer: 0 },
+      { id: "q36", topic: "Grammar", question: "There ___ four seasons in a year.", options: ["is", "are", "was"], answer: 1 },
+      { id: "q37", topic: "Grammar", question: "He ___ to school every morning.", options: ["go", "goes", "going"], answer: 1 },
+      { id: "q38", topic: "Grammar", question: "I ___ a nice book yesterday.", options: ["read", "reads", "reading"], answer: 0 },
+      { id: "q39", topic: "Grammar", question: "This is ___ apple.", options: ["a", "an", "the"], answer: 1 },
+      { id: "q40", topic: "Grammar", question: "We ___ to the park last Friday.", options: ["went", "go", "goes"], answer: 0 },
+      { id: "q41", topic: "Grammar", question: "My father and I ___ football together.", options: ["play", "plays", "playing"], answer: 0 },
+      { id: "q42", topic: "Grammar", question: "How many ___ are there?", options: ["child", "children", "childs"], answer: 1 },
+      { id: "q43", topic: "Grammar", question: "We play every day ___ 8:30.", options: ["at", "on", "in"], answer: 0 },
+      { id: "q44", topic: "Grammar", question: "Omar will buy ___ apples for the picnic.", options: ["some", "a", "an"], answer: 0 },
+      { id: "q45", topic: "Grammar", question: "She ___ like milk.", options: ["doesn't", "don't", "isn't"], answer: 0 },
+      { id: "q46", topic: "Grammar", question: "There isn't ___ water in the bottle.", options: ["any", "some", "a"], answer: 0 },
+      { id: "q47", topic: "Grammar", question: "Were you at school yesterday? Yes, I ___.", options: ["was", "were", "am"], answer: 0 },
+      { id: "q48", topic: "Grammar", question: "Cairo is the ___ city in Egypt.", options: ["biggest", "bigger", "big"], answer: 0 },
+      { id: "q49", topic: "Grammar", question: "We ___ drink a lot of water.", options: ["should", "shouldn't", "don't"], answer: 0 },
+      { id: "q50", topic: "Grammar", question: "Yesterday, she ___ her grandma.", options: ["visited", "visits", "visit"], answer: 0 },
+      { id: "q51", topic: "Grammar", question: "Look! The children ___ in the garden now.", options: ["are playing", "play", "played"], answer: 0 },
+      { id: "q52", topic: "Grammar", question: "My mother ___ delicious food every Friday.", options: ["cooks", "cook", "cooking"], answer: 0 },
+      { id: "q53", topic: "Grammar", question: "Where ___ you go last summer?", options: ["did", "do", "are"], answer: 0 },
+      { id: "q54", topic: "Grammar", question: "I have a pencil and ___ eraser.", options: ["an", "a", "the"], answer: 0 },
+      { id: "q55", topic: "Grammar", question: "The cat is ___ the table.", options: ["under", "in", "at"], answer: 0 },
+      { id: "q56", topic: "Grammar", question: "We ___ go to school yesterday because it was Friday.", options: ["didn't", "don't", "aren't"], answer: 0 },
+      { id: "q57", topic: "Grammar", question: "He is ___ than his brother.", options: ["taller", "tallest", "tall"], answer: 0 },
+      { id: "q58", topic: "Grammar", question: "___ eat too much candy.", options: ["Don't", "Doesn't", "Not"], answer: 0 },
+      { id: "q59", topic: "Grammar", question: "I ___ my homework two hours ago.", options: ["finished", "finish", "finishing"], answer: 0 },
+      { id: "q60", topic: "Grammar", question: "They ___ happy at the party last night.", options: ["were", "was", "are"], answer: 0 },
+
+      // ================= READING & COMPLETION (61-80) =================
+      { id: "q61", topic: "Reading", question: "Koshari has rice, pasta, lentils, ___, and crispy onions.", options: ["chickpeas", "chocolate", "bananas"], answer: 0 },
+      { id: "q62", topic: "Reading", question: "First, you cook the rice and ___ to make Koshari.", options: ["pasta", "meat", "fish"], answer: 0 },
+      { id: "q63", topic: "Reading", question: "Onions turn brown and ___ when fried in oil.", options: ["crunchy", "soft", "wet"], answer: 0 },
+      { id: "q64", topic: "Reading", question: "Koshari is very popular in ___.", options: ["Egypt", "Italy", "France"], answer: 0 },
+      { id: "q65", topic: "Reading", question: "The river gives water to the ___.", options: ["plants", "rocks", "cars"], answer: 0 },
+      { id: "q66", topic: "Reading", question: "The ___ helps the plants grow.", options: ["sun", "moon", "wind"], answer: 0 },
+      { id: "q67", topic: "Reading", question: "People in Egypt enjoy ___ from the Nile.", options: ["fish", "milk", "apples"], answer: 0 },
+      { id: "q68", topic: "Reading", question: "Crocodiles live in the ___.", options: ["Nile", "desert", "sky"], answer: 0 },
+      { id: "q69", topic: "Reading", question: "Complete: To stay healthy, you should eat fruits and ___.", options: ["vegetables", "candy", "soda"], answer: 0 },
+      { id: "q70", topic: "Reading", question: "Complete: You also need to do ___ every day.", options: ["exercise", "homework", "shopping"], answer: 0 },
+      { id: "q71", topic: "Reading", question: "Complete: Get enough ___ to keep your body strong.", options: ["sleep", "sugar", "noise"], answer: 0 },
+      { id: "q72", topic: "Reading", question: "Complete: Ahmed goes to school by ___.", options: ["bus", "plane", "boat"], answer: 0 },
+      { id: "q73", topic: "Reading", question: "Complete: His favourite subject is ___ because he likes animals and plants.", options: ["Science", "Maths", "Art"], answer: 0 },
+      { id: "q74", topic: "Reading", question: "Complete: In the evening, Ahmed does his ___ and reads a story.", options: ["homework", "dishes", "shopping"], answer: 0 },
+      { id: "q75", topic: "Reading", question: "Complete: My dad likes buying fresh bread from the ___ every morning.", options: ["bakery", "hospital", "bank"], answer: 0 },
+      { id: "q76", topic: "Reading", question: "Complete: We have so many places to go to in our ___.", options: ["community", "bedroom", "pocket"], answer: 0 },
+      { id: "q77", topic: "Reading", question: "Complete: All animals in the river have an important ___.", options: ["role", "toy", "game"], answer: 0 },
+      { id: "q78", topic: "Reading", question: "Complete: We must protect the river and its ___.", options: ["life", "sand", "ships"], answer: 0 },
+      { id: "q79", topic: "Reading", question: "Complete: Dakka sauce makes Koshari ___.", options: ["spicy", "sweet", "sour"], answer: 0 },
+      { id: "q80", topic: "Reading", question: "Complete: Chickpeas are added ___ top of Koshari.", options: ["on", "under", "in"], answer: 0 },
+
+      // ================= LISTENING & WRITING (81-90) =================
+      { id: "q81", topic: "Writing", question: "True or False: Crocodiles eat only fish and birds.", options: ["True", "False"], answer: 0 },
+      { id: "q82", topic: "Writing", question: "True or False: Many animals hunt the crocodiles in the Nile.", options: ["True", "False"], answer: 1 },
+      { id: "q83", topic: "Writing", question: "True or False: All animals in the river have an important role.", options: ["True", "False"], answer: 0 },
+      { id: "q84", topic: "Writing", question: "True or False: We must protect the river and its life.", options: ["True", "False"], answer: 0 },
+      { id: "q85", topic: "Writing", question: "Choose the correct sentence:", options: ["I like reading stories.", "I like read stories.", "I likes reading stories."], answer: 0 },
+      { id: "q86", topic: "Writing", question: "Choose the correct sentence:", options: ["Ali goes to school every day.", "Ali go to school every day.", "Ali going to school every day."], answer: 0 },
+      { id: "q87", topic: "Writing", question: "Choose the correct sentence:", options: ["She is cooking dinner now.", "She cook dinner now.", "She cooks dinner now."], answer: 0 },
+      { id: "q88", topic: "Writing", question: "Choose the correct sentence:", options: ["They played football yesterday.", "They plays football yesterday.", "They play football yesterday."], answer: 0 },
+      { id: "q89", topic: "Writing", question: "Choose the correct spelling:", options: ["vegetables", "vetgetables", "vegitables"], answer: 0 },
+      { id: "q90", topic: "Writing", question: "Choose the correct spelling:", options: ["healthy", "helthy", "healthey"], answer: 0 }
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -167,6 +241,7 @@
 
       $("resultArea").innerHTML = "";
       renderQuiz();
+      window.scrollTo({ top: 200, behavior: "smooth" });
     }
 
     function renderQuiz() {
@@ -217,6 +292,7 @@
         }).join("");
 
       $("quizArea").innerHTML = "";
+      window.scrollTo({ top: 200, behavior: "smooth" });
 
       try {
         await addDoc(collection(db, "attempts"), {
