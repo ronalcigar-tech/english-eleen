@@ -9,10 +9,14 @@
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, Arial, sans-serif; margin: 0; padding: 14px; background: #f0f4f8; color: #1a202c; }
     header { background: #2b6cb0; color: #fff; padding: 14px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 18px; }
-    .topbar { margin-bottom: 14px; }
+    .topbar { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
     .refresh-btn { background: #2f855a; color: #fff; border: none; cursor: pointer; font-weight: bold; width: 100%; padding: 11px; border-radius: 10px; font-size: 16px; font-family: inherit; margin: 0; }
     .refresh-btn:active { background: #276749; }
     .refresh-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .banner { display: none; padding: 12px; border-radius: 10px; font-weight: bold; text-align: center; cursor: pointer; font-size: 15px; animation: fadeIn 0.3s ease; }
+    .banner.update { display: block; background: #fefcbf; color: #744210; border: 1px solid #f6e05e; }
+    .banner.success { display: block; background: #c6f6d5; color: #22543d; border: 1px solid #68d391; cursor: default; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     section { background: #fff; padding: 14px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
     h2 { margin-top: 0; font-size: 18px; color: #2b6cb0; }
     input, select, button { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid #cbd5e0; font-size: 16px; font-family: inherit; }
@@ -34,6 +38,7 @@
   <header>بنك أسئلة الابتدائي - شامل</header>
 
   <div class="topbar">
+    <div id="banner" class="banner"></div>
     <button id="refreshBtn" class="refresh-btn">🔄 تحديث البرنامج (جلب أي أسئلة جديدة)</button>
     <div id="statusText" class="status"></div>
   </div>
@@ -64,7 +69,6 @@
     <div id="parentArea"></div>
   </section>
 
-  <!-- تحميل ملفات بنوك الأسئلة بشكل ديناميكي مع دعم التحديث بدون كاش -->
   <script>
     window.RAW_QUEUES = [];
     window.addBank = function(grade, subject, list) {
@@ -116,6 +120,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const PARENT_PIN = "735296";
+    const REPO_API_URL = "https://api.github.com/repos/ronalcigar-tech/english-eleen/commits/main";
 
     const GRADE_LABELS = {
       g5: "الصف الخامس الابتدائي",
@@ -294,6 +299,46 @@
       }
     }
 
+    function showBanner(type, text, clickable = false) {
+      const b = $("banner");
+      b.className = "banner " + type;
+      b.textContent = text;
+      if (clickable) {
+        b.style.cursor = "pointer";
+        b.onclick = () => refreshApp();
+      } else {
+        b.style.cursor = "default";
+        b.onclick = null;
+      }
+    }
+
+    async function fetchLatestSha() {
+      try {
+        const res = await fetch(REPO_API_URL, { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.sha || null;
+      } catch (e) {
+        console.error("تعذر فحص التحديثات:", e);
+        return null;
+      }
+    }
+
+    async function checkForUpdates() {
+      const latestSha = await fetchLatestSha();
+      if (!latestSha) return;
+
+      const savedSha = localStorage.getItem("quiz_last_sha");
+      if (!savedSha) {
+        localStorage.setItem("quiz_last_sha", latestSha);
+        return;
+      }
+
+      if (savedSha !== latestSha) {
+        showBanner("update", "🔔 يوجد تحديث جديد متاح الآن! اضغط هنا للتحديث فورًا", true);
+      }
+    }
+
     async function refreshApp() {
       if (!confirm("سيتم تحديث البرنامج وإعادة تحميل الصفحة لجلب أي أسئلة جديدة. متابعة؟")) return;
       const btn = $("refreshBtn");
@@ -311,8 +356,12 @@
         }
       } catch (e) {}
 
+      const latestSha = await fetchLatestSha();
+      if (latestSha) localStorage.setItem("quiz_last_sha", latestSha);
+
       const newVer = Date.now().toString();
       localStorage.setItem("quiz_ver", newVer);
+      localStorage.setItem("quiz_just_updated", "1");
       location.href = location.pathname + "?v=" + newVer;
     }
 
@@ -321,6 +370,22 @@
     $("startBtn").addEventListener("click", startQuiz);
     $("parentBtn").addEventListener("click", loadParent);
     $("refreshBtn").addEventListener("click", refreshApp);
+
+    // فحص وجود تحديث بعد التحميل أو عند الرجوع للتطبيق
+    if (localStorage.getItem("quiz_just_updated") === "1") {
+      localStorage.removeItem("quiz_just_updated");
+      showBanner("success", "✅ تم تحديث البرنامج بنجاح إلى أحدث نسخة!");
+      setTimeout(() => { $("banner").className = "banner"; }, 5000);
+    } else {
+      checkForUpdates();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForUpdates();
+    });
+    setInterval(() => {
+      if (document.visibilityState === "visible") checkForUpdates();
+    }, 5 * 60 * 1000);
 
     window.banksReady.then(results => {
       buildQuestionBank();
