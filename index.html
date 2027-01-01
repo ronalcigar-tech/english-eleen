@@ -168,6 +168,21 @@
       return a;
     }
 
+    // خلط الاختيارات داخل السؤال وتحديث مكان الإجابة الصحيحة
+    function prepareQuestion(q) {
+      const opts = [...q.options];
+      const isTF = opts.length === 2 && (
+        (opts[0] === "صح" && opts[1] === "خطأ") ||
+        (opts[0] === "True" && opts[1] === "False")
+      );
+      if (isTF) return { ...q, options: opts };
+
+      const mapped = opts.map((text, idx) => ({ text, correct: idx === q.answer }));
+      const shuffled = shuffle(mapped);
+      const newAnswer = shuffled.findIndex(o => o.correct);
+      return { ...q, options: shuffled.map(o => o.text), answer: newAnswer };
+    }
+
     function loadGrades() {
       const grades = [...new Set(QUESTION_BANK.map(q => q.grade))];
       if (!grades.length) {
@@ -212,6 +227,9 @@
       if (count !== "all") qs = qs.slice(0, parseInt(count, 10));
 
       if (!qs.length) { alert("لا توجد أسئلة لهذا الاختيار"); return; }
+
+      // تجهيز الأسئلة بخلط الاختيارات لكل سؤال
+      qs = qs.map(prepareQuestion);
 
       state = { student: name, grade, subject, topic, questions: qs, answers: Array(qs.length).fill(null) };
       $("resultArea").innerHTML = "";
@@ -371,7 +389,6 @@
     $("parentBtn").addEventListener("click", loadParent);
     $("refreshBtn").addEventListener("click", refreshApp);
 
-    // فحص وجود تحديث بعد التحميل أو عند الرجوع للتطبيق
     if (localStorage.getItem("quiz_just_updated") === "1") {
       localStorage.removeItem("quiz_just_updated");
       showBanner("success", "✅ تم تحديث البرنامج بنجاح إلى أحدث نسخة!");
