@@ -8,7 +8,11 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, Arial, sans-serif; margin: 0; padding: 14px; background: #f0f4f8; color: #1a202c; }
-    header { background: #2b6cb0; color: #fff; padding: 14px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 14px; font-size: 18px; }
+    header { background: #2b6cb0; color: #fff; padding: 14px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 18px; }
+    .topbar { margin-bottom: 14px; }
+    .refresh-btn { background: #2f855a; color: #fff; border: none; cursor: pointer; font-weight: bold; width: 100%; padding: 11px; border-radius: 10px; font-size: 16px; font-family: inherit; margin: 0; }
+    .refresh-btn:active { background: #276749; }
+    .refresh-btn:disabled { opacity: 0.7; cursor: not-allowed; }
     section { background: #fff; padding: 14px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
     h2 { margin-top: 0; font-size: 18px; color: #2b6cb0; }
     input, select, button { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid #cbd5e0; font-size: 16px; font-family: inherit; }
@@ -23,10 +27,16 @@
     .meta { font-size: 13px; color: #4a5568; margin-bottom: 4px; }
     .ok { color: #2f855a; font-weight: bold; }
     .bad { color: #c53030; font-weight: bold; }
+    .status { font-size: 13px; color: #4a5568; text-align: center; margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>بنك أسئلة الابتدائي - شامل</header>
+
+  <div class="topbar">
+    <button id="refreshBtn" class="refresh-btn">🔄 تحديث البرنامج (جلب أي أسئلة جديدة)</button>
+    <div id="statusText" class="status"></div>
+  </div>
 
   <section>
     <h2>👩‍🎓 صفحة الطالبة</h2>
@@ -54,24 +64,40 @@
     <div id="parentArea"></div>
   </section>
 
-  <!-- تحميل ملفات بنوك الأسئلة -->
+  <!-- تحميل ملفات بنوك الأسئلة بشكل ديناميكي مع دعم التحديث بدون كاش -->
   <script>
     window.RAW_QUEUES = [];
     window.addBank = function(grade, subject, list) {
       window.RAW_QUEUES.push({ grade, subject, list });
     };
+
+    const BANK_FILES = [
+      "./bank_g5_math.js",
+      "./bank_g5_english.js",
+      "./bank_g5_science.js",
+      "./bank_g5_arabic.js",
+      "./bank_g5_social.js",
+      "./bank_g3_math.js",
+      "./bank_g3_english.js",
+      "./bank_g3_science.js",
+      "./bank_g3_arabic.js",
+      "./bank_g3_discover.js",
+      "./bank_kg1_english.js"
+    ];
+
+    const urlParams = new URLSearchParams(location.search);
+    const currentVer = urlParams.get("v") || localStorage.getItem("quiz_ver") || "1";
+
+    window.banksReady = Promise.all(BANK_FILES.map(src => {
+      return new Promise(resolve => {
+        const s = document.createElement("script");
+        s.src = src + "?v=" + encodeURIComponent(currentVer);
+        s.onload = () => resolve({ src, ok: true });
+        s.onerror = () => resolve({ src, ok: false });
+        document.head.appendChild(s);
+      });
+    }));
   </script>
-  <script src="./bank_g5_math.js"></script>
-  <script src="./bank_g5_english.js"></script>
-  <script src="./bank_g5_science.js"></script>
-  <script src="./bank_g5_arabic.js"></script>
-  <script src="./bank_g5_social.js"></script>
-  <script src="./bank_g3_math.js"></script>
-  <script src="./bank_g3_english.js"></script>
-  <script src="./bank_g3_science.js"></script>
-  <script src="./bank_g3_arabic.js"></script>
-  <script src="./bank_g3_discover.js"></script>
-  <script src="./bank_kg1_english.js"></script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -107,23 +133,26 @@
     };
 
     const QUESTION_BANK = [];
-    (window.RAW_QUEUES || []).forEach((block, bi) => {
-      (block.list || []).forEach((item, j) => {
-        const [topic, question, optsStr, ans] = item;
-        QUESTION_BANK.push({
-          id: `${block.grade}_${block.subject}_${bi}_${j}`,
-          grade: block.grade,
-          subject: block.subject,
-          topic,
-          question,
-          options: String(optsStr).split("|"),
-          answer: Number(ans)
-        });
-      });
-    });
-
     const $ = (id) => document.getElementById(id);
     let state = { student: "", grade: "", subject: "", topic: "", questions: [], answers: [] };
+
+    function buildQuestionBank() {
+      QUESTION_BANK.length = 0;
+      (window.RAW_QUEUES || []).forEach((block, bi) => {
+        (block.list || []).forEach((item, j) => {
+          const [topic, question, optsStr, ans] = item;
+          QUESTION_BANK.push({
+            id: `${block.grade}_${block.subject}_${bi}_${j}`,
+            grade: block.grade,
+            subject: block.subject,
+            topic,
+            question,
+            options: String(optsStr).split("|"),
+            answer: Number(ans)
+          });
+        });
+      });
+    }
 
     function shuffle(arr) {
       const a = [...arr];
@@ -140,14 +169,18 @@
         $("gradeSelect").innerHTML = "<option>لا توجد أسئلة</option>";
         return;
       }
-      $("gradeSelect").innerHTML = grades.map(g => `<option value="${g}">${GRADE_LABELS[g] || g}</option>`).join("");
+      $("gradeSelect").innerHTML = grades
+        .map(g => `<option value="${g}">${GRADE_LABELS[g] || g}</option>`)
+        .join("");
       loadSubjects();
     }
 
     function loadSubjects() {
       const grade = $("gradeSelect").value;
       const subjects = [...new Set(QUESTION_BANK.filter(q => q.grade === grade).map(q => q.subject))];
-      $("subjectSelect").innerHTML = subjects.map(s => `<option value="${s}">${SUBJECT_LABELS[s] || s}</option>`).join("");
+      $("subjectSelect").innerHTML = subjects
+        .map(s => `<option value="${s}">${SUBJECT_LABELS[s] || s}</option>`)
+        .join("");
       loadTopics();
     }
 
@@ -155,7 +188,9 @@
       const grade = $("gradeSelect").value;
       const subject = $("subjectSelect").value;
       const topics = [...new Set(QUESTION_BANK.filter(q => q.grade === grade && q.subject === subject).map(q => q.topic))];
-      $("topicSelect").innerHTML = `<option value="all">كل الأقسام</option>` + topics.map(t => `<option value="${t}">${t}</option>`).join("");
+      $("topicSelect").innerHTML = `<option value="all">كل الأقسام</option>` + topics
+        .map(t => `<option value="${t}">${t}</option>`)
+        .join("");
     }
 
     function startQuiz() {
@@ -259,11 +294,40 @@
       }
     }
 
+    async function refreshApp() {
+      if (!confirm("سيتم تحديث البرنامج وإعادة تحميل الصفحة لجلب أي أسئلة جديدة. متابعة؟")) return;
+      const btn = $("refreshBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري التحديث...";
+
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {}
+
+      const newVer = Date.now().toString();
+      localStorage.setItem("quiz_ver", newVer);
+      location.href = location.pathname + "?v=" + newVer;
+    }
+
     $("gradeSelect").addEventListener("change", loadSubjects);
     $("subjectSelect").addEventListener("change", loadTopics);
     $("startBtn").addEventListener("click", startQuiz);
     $("parentBtn").addEventListener("click", loadParent);
-    loadGrades();
+    $("refreshBtn").addEventListener("click", refreshApp);
+
+    window.banksReady.then(results => {
+      buildQuestionBank();
+      loadGrades();
+      const loadedCount = results.filter(r => r.ok).length;
+      $("statusText").textContent = `تم تحميل ${loadedCount} من ${results.length} ملفات أسئلة (إجمالي ${QUESTION_BANK.length} سؤال)`;
+    });
   </script>
 </body>
 </html>
