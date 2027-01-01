@@ -1,0 +1,113 @@
+addBank("kg1", "english", [
+  ["Letters & Phonics", "🍎 What letter does 'Apple' start with?", "A|B|C", 0],
+  ["Letters & Phonics", "🐱 What letter does 'Cat' start with?", "C|A|M", 0],
+  ["Letters & Phonics", "🐶 What letter does 'Dog' start with?", "D|B|P", 0],
+  ["Letters & Phonics", "⚽ What letter does 'Ball' start with?", "B|D|T", 0],
+  ["Letters & Phonics", "🐟 What letter does 'Fish' start with?", "F|S|H", 0],
+  ["Letters & Phonics", "🍇 What letter does 'Grapes' start with?", "G|J|K", 0],
+  ["Letters & Phonics", "🐴 What letter does 'Horse' start with?", "H|M|N", 0],
+  ["Letters & Phonics", "🍦 What letter does 'Ice cream' start with?", "I|E|O", 0],
+  ["Letters & Phonics", "🪁 What letter does 'Kite' start with?", "K|C|L", 0],
+  ["Letters & Phonics", "🐒 What letter does 'Monkey' start with?", "M|N|W", 0],
+
+  ["Colors", "🔴 What color is this?", "Red|Blue|Green", 0],
+  ["Colors", "🔵 What color is this?", "Blue|Yellow|Red", 0],
+  ["Colors", "🟢 What color is this?", "Green|Black|White", 0],
+  ["Colors", "🟡 What color is this?", "Yellow|Orange|Pink", 0],
+  ["Colors", "🟠 What color is this?", "Orange|Purple|Brown", 0],
+  ["Colors", "🟣 What color is this?", "Purple|Pink|Gray", 0],
+  ["Colors", "⚫ What color is this?", "Black|White|Brown", 0],
+  ["Colors", "⚪ What color is this?", "White|Black|Blue", 0],
+  ["Colors", "🩷 What color is this?", "Pink|Red|Green", 0],
+  ["Colors", "🟤 What color is this?", "Brown|Orange|Yellow", 0],
+
+  ["Animals", "🐶 What is this?", "Dog|Cat|Cow", 0],
+  ["Animals", "🐱 What is this?", "Cat|Dog|Duck", 0],
+  ["Animals", "🐮 What is this?", "Cow|Horse|Sheep", 0],
+  ["Animals", "🦆 What is this?", "Duck|Hen|Bird", 0],
+  ["Animals", "🐟 What is this?", "Fish|Frog|Cat", 0],
+  ["Animals", "🐰 What is this?", "Rabbit|Bear|Lion", 0],
+  ["Animals", "🦁 What is this?", "Lion|Tiger|Monkey", 0],
+  ["Animals", "🐘 What is this?", "Elephant|Giraffe|Horse", 0],
+  ["Animals", "🐦 What is this?", "Bird|Fish|Cat", 0],
+  ["Animals", "🐑 What is this?", "Sheep|Goat|Cow", 0],
+
+  ["Food & Fruits", "🍎 What is this?", "Apple|Banana|Orange", 0],
+  ["Food & Fruits", "🍌 What is this?", "Banana|Apple|Grapes", 0],
+  ["Food & Fruits", "🍊 What is this?", "Orange|Lemon|Apple", 0],
+  ["Food & Fruits", "🍓 What is this?", "Strawberry|Cherry|Apple", 0],
+  ["Food & Fruits", "🥛 What is this?", "Milk|Water|Juice", 0],
+  ["Food & Fruits", "🍞 What is this?", "Bread|Cake|Rice", 0],
+  ["Food & Fruits", "🥚 What is this?", "Egg|Cheese|Meat", 0],
+  ["Food & Fruits", "🍰 What is this?", "Cake|Bread|Ice cream", 0],
+  ["Food & Fruits", "💧 What is this?", "Water|Milk|Tea", 0],
+  ["Food & Fruits", "🍚 What is this?", "Rice|Bread|Egg", 0],
+
+  ["School & Family", "✏️ What is this?", "Pencil|Pen|Book", 0],
+  ["School & Family", "📖 What is this?", "Book|Bag|Chair", 0],
+  ["School & Family", "🎒 What is this?", "Bag|Book|Table", 0],
+  ["School & Family", "🪑 What is this?", "Chair|Table|Door", 0],
+  ["School & Family", "👩 Who is this?", "Mother|Father|Sister", 0],
+  ["School & Family", "👨 Who is this?", "Father|Mother|Brother", 0],
+  ["School & Family", "👧 Who is this?", "Girl|Boy|Baby", 0],
+  ["School & Family", "👦 Who is this?", "Boy|Girl|Man", 0],
+  ["School & Family", "👁️ What is this?", "Eye|Ear|Nose", 0],
+  ["School & Family", "👂 What is this?", "Ear|Eye|Hand", 0]
+]);
+
+addBank("kg1", "math", [
+  ["Numbers 1-10", "How many apples? 🍎🍎", "2|1|3", 0],
+  ["Numbers 1-10", "How many stars? ⭐⭐⭐", "3|2|4", 0],
+  ["Numbers 1-10", "How many balls? ⚽⚽⚽⚽", "4|3|5", 0],
+  ["Numbers 1-10", "How many cats? 🐱🐱🐱🐱🐱", "5|4|6", 0],
+  ["Numbers 1-10", "Which number is one? 1️⃣ 2️⃣ 3️⃣", "1|2|3", 0],
+  ["Numbers 1-10", "Which number is two? 2️⃣ 3️⃣ 4️⃣", "2|3|4", 0],
+  ["Numbers 1-10", "Which number is three? 3️⃣ 4️⃣ 5️⃣", "3|4|5", 0],
+  ["Numbers 1-10", "What comes after 1?", "2|3|0", 0],
+  ["Numbers 1-10", "What comes after 2?", "3|4|1", 0],
+  ["Numbers 1-10", "What comes after 3?", "4|5|2", 0],
+
+  ["Shapes", "⭕ What shape is this?", "Circle|Square|Triangle", 0],
+  ["Shapes", "⬛ What shape is this?", "Square|Circle|Star", 0],
+  ["Shapes", "🔺 What shape is this?", "Triangle|Circle|Square", 0],
+  ["Shapes", "⭐ What shape is this?", "Star|Heart|Circle", 0],
+  ["Shapes", "❤️ What shape is this?", "Heart|Star|Square", 0],
+
+  ["Comparison", "Which is BIG? 🐘 or 🐭", "Elephant|Mouse", 0],
+  ["Comparison", "Which is SMALL? 🐜 or 🐘", "Ant|Elephant", 0],
+  ["Comparison", "Which is MORE? 🍎🍎🍎 or 🍎", "3 apples|1 apple", 0],
+  ["Comparison", "Which is LONG? 🐍 or 🐢", "Snake|Turtle", 0],
+  ["Comparison", "Which is HOT? 🔥 or ❄️", "Fire|Ice", 0],
+
+  ["Simple Addition", "1 + 1 =", "2|3|1", 0],
+  ["Simple Addition", "2 + 1 =", "3|2|4", 0],
+  ["Simple Addition", "1 + 2 =", "3|4|2", 0],
+  ["Simple Addition", "2 + 2 =", "4|3|5", 0],
+  ["Simple Addition", "3 + 1 =", "4|5|3", 0]
+]);
+
+addBank("kg1", "discover", [
+  ["Weather & Nature", "☀️ What is this?", "Sun|Moon|Star", 0],
+  ["Weather & Nature", "🌙 What is this?", "Moon|Sun|Cloud", 0],
+  ["Weather & Nature", "☁️ What is this?", "Cloud|Rain|Sun", 0],
+  ["Weather & Nature", "🌧️ What is this?", "Rain|Snow|Wind", 0],
+  ["Weather & Nature", "🌈 What is this?", "Rainbow|Cloud|Sun", 0],
+
+  ["Body & Senses", "👃 What is this?", "Nose|Eye|Ear", 0],
+  ["Body & Senses", "👅 What is this?", "Tongue|Nose|Hand", 0],
+  ["Body & Senses", "🖐️ What is this?", "Hand|Foot|Head", 0],
+  ["Body & Senses", "🦶 What is this?", "Foot|Hand|Eye", 0],
+  ["Body & Senses", "👄 What is this?", "Mouth|Nose|Ear", 0],
+
+  ["Animals & Homes", "🐦 Where does a bird live?", "Nest|Cave|Water", 0],
+  ["Animals & Homes", "🐟 Where does a fish live?", "Water|Tree|Nest", 0],
+  ["Animals & Homes", "🐝 Where do bees live?", "Hive|Cave|Sea", 0],
+  ["Animals & Homes", "🐄 What does a cow give us?", "Milk|Eggs|Honey", 0],
+  ["Animals & Homes", "🐔 What does a hen give us?", "Eggs|Milk|Wool", 0],
+
+  ["Health & Safety", "🪥 What do we use for teeth?", "Toothbrush|Comb|Spoon", 0],
+  ["Health & Safety", "🧼 What do we use to wash hands?", "Soap|Book|Ball", 0],
+  ["Health & Safety", "🥗 What is healthy food?", "Salad|Candy|Soda", 0],
+  ["Health & Safety", "🚦 What color means STOP?", "Red|Green|Yellow", 0],
+  ["Health & Safety", "🚦 What color means GO?", "Green|Red|Blue", 0]
+]);
