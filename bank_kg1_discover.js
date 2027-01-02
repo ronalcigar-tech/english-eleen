@@ -1,0 +1,22 @@
+addBank("kg1", "discover", [
+  ["Weather & Nature", "☀️ What is this?", "Sun|Moon|Star", 0, "☀️ هذه الشمس (Sun)، وهي مصدر الضوء والحرارة في النهار."],
+  ["Weather & Nature", "🌙 What is this?", "Sun|Moon|Cloud", 1, "🌙 هذا هو القمر (Moon)، ويظهر في السماء ليلًا."],
+  ["Weather & Nature", "☁️ What is this?", "Rain|Sun|Cloud", 2, "☁️ هذه سحابة (Cloud)، تتكون من بخار الماء في السماء."],
+  ["Weather & Nature", "🌧️ What is this?", "Rain|Snow|Wind", 0, "🌧️ هذا المطر (Rain)، وهو ماء ينزل من السحاب."],
+  ["Weather & Nature", "🌈 What is this?", "Cloud|Rainbow|Sun", 1, "🌈 هذا قوس قزح (Rainbow)، يظهر في السماء بعد المطر."],
+  ["Body & Senses", "👃 What is this?", "Eye|Ear|Nose", 2, "👃 هذا الأنف (Nose)، ونستخدمه في الشم."],
+  ["Body & Senses", "👅 What is this?", "Tongue|Nose|Hand", 0, "👅 هذا اللسان (Tongue)، ونستخدمه في التذوق."],
+  ["Body & Senses", "🖐️ What is this?", "Foot|Hand|Head", 1, "🖐️ هذه اليد (Hand)، ونستخدمها في اللمس والإمساك."],
+  ["Body & Senses", "🦶 What is this?", "Hand|Eye|Foot", 2, "🦶 هذه القدم (Foot)، ونستخدمها في المشي."],
+  ["Body & Senses", "👄 What is this?", "Mouth|Nose|Ear", 0, "👄 هذا الفم (Mouth)، ونستخدمه في الأكل والكلام."],
+  ["Animals & Homes", "🐦 Where does a bird live?", "Cave|Nest|Water", 1, "الطائر (Bird) يبني عشه (Nest) على الشجر ليضع فيه بيضه."],
+  ["Animals & Homes", "🐟 Where does a fish live?", "Tree|Nest|Water", 2, "السمكة (Fish) تعيش في الماء (Water)، وتسبح فيه."],
+  ["Animals & Homes", "🐝 Where do bees live?", "Hive|Cave|Sea", 0, "النحل (Bees) يعيش في الخلية (Hive) ويصنع فيها العسل."],
+  ["Animals & Homes", "🐄 What does a cow give us?", "Eggs|Milk|Honey", 1, "البقرة (Cow) تعطينا الحليب (Milk) الذي نشربه."],
+  ["Animals & Homes", "🐔 What does a hen give us?", "Milk|Wool|Eggs", 2, "الدجاجة (Hen) تعطينا البيض (Eggs) الذي نأكله."],
+  ["Health & Safety", "🪥 What do we use for teeth?", "Toothbrush|Comb|Spoon", 0, "نستخدم فرشاة الأسنان (Toothbrush) مع المعجون لتنظيف الأسنان."],
+  ["Health & Safety", "🧼 What do we use to wash hands?", "Book|Soap|Ball", 1, "نستخدم الصابون (Soap) والماء لغسل اليدين والنظافة."],
+  ["Health & Safety", "🥗 What is healthy food?", "Candy|Soda|Salad", 2, "السلطة (Salad) طعام صحي، أما الحلوى والمشروبات الغازية فغير صحية."],
+  ["Health & Safety", "🚦 What color means STOP?", "Red|Green|Yellow", 0, "اللون الأحمر (Red) في إشارة المرور يعني التوقف (Stop)."],
+  ["Health & Safety", "🚦 What color means GO?", "Red|Green|Blue", 1, "اللون الأخضر (Green) في إشارة المرور يعني السير (Go)."]
+]);
