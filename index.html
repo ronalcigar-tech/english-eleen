@@ -60,6 +60,7 @@
     .update-banner.success { display: block; background: #c6f6d5; color: #22543d; border: 1px solid #68d391; cursor: default; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     .status { font-size: 13px; color: #4a5568; text-align: center; margin-top: 6px; }
+    .exam-link { display: block; text-align: center; background: #553c9a; color: #fff; padding: 11px; border-radius: 10px; font-weight: bold; text-decoration: none; font-size: 16px; }
   </style>
 </head>
 <body>
@@ -69,6 +70,7 @@
   <div class="topbar">
     <div id="updateBanner" class="update-banner"></div>
     <button id="refreshBtn" class="refresh-btn">🔄 تحديث البرنامج (جلب أي أسئلة جديدة)</button>
+    <a class="exam-link" href="./exams.html">📝 امتحانات الترم الأول (وزاري)</a>
     <div id="statusText" class="status"></div>
   </div>
 
@@ -821,9 +823,9 @@
         }
         $("attemptsList").innerHTML = attempts.map((x) => {
           const time = x.createdAt?.toDate?.().toLocaleString("ar-EG") || "";
-          const modeLabel = x.mode === "exam" ? "امتحان" : x.mode === "review" ? "مراجعة" : "تدريب";
+          const modeLabel = x.mode === "exam" ? "امتحان" : x.mode === "review" ? "مراجعة" : x.mode === "ministry" ? "وزاري" : "تدريب";
           const meta = [GRADE_LABELS[x.grade] || x.grade, SUBJECT_LABELS[x.subject] || x.subject, modeLabel].filter(Boolean).join(" - ");
-          const assign = x.assignmentName ? ` — ${esc(x.assignmentName)}` : "";
+          const assign = x.assignmentName ? ` — ${esc(x.assignmentName)}` : x.examTitle ? ` — ${esc(x.examTitle)}` : "";
           return `<div class="attempt"><div class="meta">${esc(meta)}${assign}</div><div><b>${esc(x.student)}</b> — <span class="badge">${x.score}/${x.total}</span></div><small>${esc(time)}</small></div>`;
         }).join("");
         const names = [...new Set(attempts.map(x => x.student).filter(Boolean))];

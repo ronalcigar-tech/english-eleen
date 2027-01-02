@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#553c9a" />
+  <title>امتحانات الترم الأول - بنك أسئلة الابتدائي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Arial, sans-serif; margin: 0; padding: 14px; background: #f0f4f8; color: #1a202c; }
+    header { background: #553c9a; color: #fff; padding: 14px; border-radius: 14px; text-align: center; font-weight: bold; margin-bottom: 14px; font-size: 18px; }
+    .topbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .nav-btn { display: block; text-align: center; background: #2b6cb0; color: #fff; padding: 11px; border-radius: 10px; font-weight: bold; text-decoration: none; font-size: 16px; }
+    .nav-btn.secondary { background: #4a5568; }
+    section { background: #fff; padding: 14px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    h2 { margin-top: 0; font-size: 18px; color: #553c9a; }
+    input, select, button, textarea { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid #cbd5e0; font-size: 16px; font-family: inherit; }
+    textarea { min-height: 90px; resize: vertical; }
+    button { background: #553c9a; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button.secondary { background: #4a5568; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .hint { font-size: 13px; color: #4a5568; margin: 6px 2px; }
+    .exam-info { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin: 8px 0; font-size: 14px; line-height: 1.7; }
+    .exam-banner { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; border-radius: 10px; padding: 10px; font-weight: bold; margin: 8px 0; }
+    .timer { font-variant-numeric: tabular-nums; font-size: 20px; }
+    .section-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin: 12px 0; background: #fff; }
+    .section-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: #553c9a; font-weight: bold; font-size: 17px; margin-bottom: 4px; }
+    .section-marks { background: #faf5ff; color: #553c9a; border-radius: 8px; padding: 3px 8px; font-size: 13px; white-space: nowrap; }
+    .instruction { font-size: 14px; color: #4a5568; margin: 4px 0 10px; }
+    .passage { background: #fffbeb; border: 1px solid #fefcbf; color: #744210; padding: 10px; border-radius: 10px; margin: 8px 0 12px; line-height: 1.9; font-size: 16px; white-space: pre-wrap; }
+    .word-bank { background: #ebf8ff; border: 1px solid #bee3f8; color: #2c5282; padding: 8px 10px; border-radius: 10px; margin: 8px 0; line-height: 1.9; }
+    .question { border-top: 1px solid #edf2f7; padding: 12px 0; }
+    .question:first-child { border-top: none; }
+    .question-text { font-weight: bold; margin: 0 0 8px; line-height: 1.9; }
+    .question-marks { font-size: 12px; color: #718096; font-weight: normal; margin-inline-start: 6px; }
+    label.option { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 8px; background: #f7fafc; border-radius: 8px; cursor: pointer; }
+    label.option input { width: auto; margin: 0; }
+    .blank { display: inline-block; width: 130px; padding: 4px 6px; margin: 0 3px; font-size: 16px; border: 1px solid #cbd5e0; border-radius: 6px; font-family: inherit; vertical-align: middle; }
+    .listen-btn { width: auto; padding: 6px 12px; margin: 4px 0; font-size: 14px; border-radius: 8px; background: #2b6cb0; }
+    .parent-btn { width: auto; padding: 6px 12px; margin: 4px 0; font-size: 13px; border-radius: 8px; background: #718096; }
+    .script-box { display: none; background: #f7fafc; border: 1px dashed #a0aec0; border-radius: 8px; padding: 10px; margin: 6px 0; line-height: 1.8; white-space: pre-wrap; }
+    .script-box.show { display: block; }
+    .result-head { background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 10px; padding: 10px; margin: 10px 0; line-height: 1.8; }
+    .result-item { border-top: 1px solid #edf2f7; padding: 10px 0; }
+    .result-item .q { font-weight: bold; line-height: 1.8; }
+    .ok { color: #2f855a; font-weight: bold; }
+    .bad { color: #c53030; font-weight: bold; }
+    .partial { color: #b7791f; font-weight: bold; }
+    .model { background: #fffbeb; border: 1px solid #fefcbf; border-radius: 8px; padding: 8px; margin-top: 6px; color: #744210; line-height: 1.8; white-space: pre-wrap; }
+    .explain { margin-top: 6px; padding: 8px; background: #ebf8ff; border: 1px solid #bee3f8; border-radius: 8px; font-size: 14px; color: #2c5282; }
+    .type-badge { display: inline-block; font-size: 12px; background: #faf5ff; color: #553c9a; border-radius: 6px; padding: 2px 6px; margin-inline-start: 4px; }
+    .ans-inline { display: inline-block; min-width: 45px; border-bottom: 2px solid #553c9a; padding: 0 4px; color: #553c9a; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>📝 امتحانات الترم الأول — الثالث والخامس</header>
+
+  <div class="topbar">
+    <a class="nav-btn" href="./index.html">⬅️ رجوع إلى بنك الأسئلة</a>
+    <button id="examRefreshBtn" class="nav-btn secondary">🔄 تحديث الصفحة</button>
+    <div id="examStatus" class="hint"></div>
+  </div>
+
+  <section>
+    <h2>📋 اختر الامتحان</h2>
+    <input id="examName" placeholder="اكتب اسم الطالب" />
+    <select id="examGrade"></select>
+    <select id="examSubject"></select>
+    <div id="examInfo" class="exam-info"></div>
+    <button id="startExamBtn">ابدأ الامتحان</button>
+    <div id="examBanner" class="exam-banner"></div>
+    <div id="examArea"></div>
+    <div id="examResult"></div>
+  </section>
+
+  <script>
+    window.EXAM_MODELS = [];
+    window.addExam = function(exam) { window.EXAM_MODELS.push(exam); };
+    window.EXAM_FILES = [
+      "./exam_g3_arabic.js",
+      "./exam_g3_english.js",
+      "./exam_g3_math.js",
+      "./exam_g3_science.js",
+      "./exam_g3_discover.js",
+      "./exam_g3_religion.js",
+      "./exam_g3_tech.js",
+      "./exam_g5_arabic.js",
+      "./exam_g5_english.js",
+      "./exam_g5_math.js",
+      "./exam_g5_science.js",
+      "./exam_g5_social.js",
+      "./exam_g5_religion.js",
+      "./exam_g5_tech.js"
+    ];
+    const examParams = new URLSearchParams(location.search);
+    const examVer = examParams.get("v") || localStorage.getItem("quiz_ver") || "1";
+    window.examsReady = Promise.all(window.EXAM_FILES.map(function(src) {
+      return new Promise(function(resolve) {
+        const s = document.createElement("script");
+        s.async = false;
+        s.src = src + "?v=" + encodeURIComponent(examVer);
+        s.onload = function() { resolve({ src: src, ok: true }); };
+        s.onerror = function() { resolve({ src: src, ok: false }); };
+        document.head.appendChild(s);
+      });
+    }));
+  </script>
+
+  <script>
+    (function() {
+      const $ = function(id) { return document.getElementById(id); };
+      const esc = function(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+        });
+      };
+      const SUBJECT_LABELS = { english: "إنجليزي", math: "رياضيات", science: "علوم", arabic: "لغة عربية", social: "دراسات اجتماعية", discover: "اكتشف", religion: "التربية الدينية الإسلامية", tech: "التكنولوجيا" };
+      const GRADE_LABELS = { g3: "الصف الثالث الابتدائي", g5: "الصف الخامس الابتدائي" };
+
+      let state = {
+        exam: null,
+        answers: {},
+        started: false,
+        submitted: false,
+        timerId: null,
+        deadline: 0,
+        autoScore: 0,
+        autoTotal: 0,
+        totalMarks: 0,
+        scripts: {}
+      };
+
+      function norm(s) {
+        return String(s == null ? "" : s).trim().replace(/\s+/g, " ").toLowerCase()
+          .replace(/[\u064B-\u0652\u0640]/g, "")
+          .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+      }
+
+      function marksOf(q) { return Number(q.marks != null ? q.marks : 1) || 0; }
+      function sectionMarks(sec) {
+        return (sec.questions || []).reduce(function(a, q) { return a + marksOf(q); }, 0);
+      }
+      function isAuto(q) {
+        return ["mcq", "tf", "fill", "cloze", "dictation", "ordering"].indexOf(q.type) !== -1;
+      }
+      function findExam() {
+        const grade = $("examGrade").value;
+        const subject = $("examSubject").value;
+        return window.EXAM_MODELS.find(function(e) { return e.grade === grade && e.subject === subject; });
+      }
+      function examId(secIndex, qIndex, q) { return q.id || ("s" + secIndex + "_q" + qIndex); }
+
+      function allQuestions(exam) {
+        const out = [];
+        (exam.sections || []).forEach(function(sec, si) {
+          (sec.questions || []).forEach(function(q, qi) {
+            out.push({ q: q, id: examId(si, qi, q), si: si, qi: qi, sec: sec });
+          });
+        });
+        return out;
+      }
+
+      function init() {
+        window.examsReady.then(function(results) {
+          const loaded = results.filter(function(r) { return r.ok; }).length;
+          $("examStatus").textContent = loaded + " من " + results.length + " ملف امتحانات تم تحميله.";
+          const grades = [];
+          window.EXAM_MODELS.forEach(function(e) { if (grades.indexOf(e.grade) === -1) grades.push(e.grade); });
+          $("examGrade").innerHTML = grades.map(function(g) {
+            return '<option value="' + g + '">' + (GRADE_LABELS[g] || g) + '</option>';
+          }).join("");
+          const savedGrade = localStorage.getItem("dsh_grade");
+          if (savedGrade && grades.indexOf(savedGrade) !== -1) $("examGrade").value = savedGrade;
+          $("examName").value = localStorage.getItem("dsh_name") || "";
+          fillSubjects();
+          $("examGrade").addEventListener("change", fillSubjects);
+          $("examSubject").addEventListener("change", showExamInfo);
+          $("startExamBtn").addEventListener("click", startExam);
+          $("examRefreshBtn").addEventListener("click", function() { location.reload(); });
+          $("examName").addEventListener("input", function() { try { localStorage.setItem("dsh_name", $("examName").value); } catch (e) {} });
+        });
+      }
+
+      function fillSubjects() {
+        const grade = $("examGrade").value;
+        const subjects = [];
+        window.EXAM_MODELS.forEach(function(e) { if (e.grade === grade && subjects.indexOf(e.subject) === -1) subjects.push(e.subject); });
+        $("examSubject").innerHTML = subjects.map(function(s) {
+          return '<option value="' + s + '">' + (SUBJECT_LABELS[s] || s) + '</option>';
+        }).join("");
+        showExamInfo();
+      }
+
+      function showExamInfo() {
+        const exam = findExam();
+        if (!exam) {
+          $("examInfo").innerHTML = "لا يوجد امتحان لهذا الصف/المادة.";
+          $("startExamBtn").disabled = true;
+          return;
+        }
+        $("startExamBtn").disabled = false;
+        const components = (exam.sections || []).map(function(sec) {
+          return esc(sec.title) + " (" + sectionMarks(sec) + " درجة)";
+        }).join(" — ");
+        const time = exam.durationMinutes ? esc(exam.durationMinutes) + " دقيقة" : "—";
+        const marks = exam.rawTotal ? ("الدرجة: " + esc(exam.rawTotal) + (exam.finalTotal ? " (تضرب في " + esc(Math.round((exam.finalTotal / exam.rawTotal) * 100) / 100) + " = " + esc(exam.finalTotal) + ")" : "")) : ("الدرجة: " + esc(allQuestions(exam).reduce(function(a, x) { return a + marksOf(x.q); }, 0)));
+        $("examInfo").innerHTML = "<b>" + esc(exam.title) + "</b><br>الزمن: " + time + " — " + marks + "<br>" + (exam.note ? esc(exam.note) + "<br>" : "") + "<span class='hint'>المكونات: " + components + "</span>";
+      }
+
+      function startExam() {
+        const exam = findExam();
+        if (!exam) { alert("لا يوجد امتحان."); return; }
+        const name = $("examName").value.trim();
+        if (!name) { alert("اكتب اسم الطالب أولاً."); return; }
+        state = {
+          exam: exam, answers: {}, started: true, submitted: false, timerId: null,
+          deadline: Date.now() + (Number(exam.durationMinutes) || 90) * 60000,
+          autoScore: 0, autoTotal: 0, totalMarks: allQuestions(exam).reduce(function(a, x) { return a + marksOf(x.q); }, 0),
+          scripts: {}
+        };
+        $("examGrade").disabled = true;
+        $("examSubject").disabled = true;
+        $("examName").disabled = true;
+        $("startExamBtn").disabled = true;
+        $("examResult").innerHTML = "";
+        $("examArea").innerHTML = renderExam(exam);
+        $("examBanner").innerHTML = "📝 " + esc(exam.title) + " — الوقت المتبقي: <span id='examTimer' class='timer'>--:--</span>";
+        startTimer();
+        window.scrollTo({ top: 300, behavior: "smooth" });
+      }
+
+      function renderExam(exam) {
+        return (exam.sections || []).map(function(sec, si) {
+          const sid = "sec_" + si;
+          let html = '<div class="section-card" dir="auto">';
+          html += '<div class="section-head"><span>' + esc(sec.title) + '</span><span class="section-marks">' + sectionMarks(sec) + ' درجة</span></div>';
+          if (sec.instruction) html += '<div class="instruction">' + esc(sec.instruction) + '</div>';
+          if (sec.passage) html += '<div class="passage">' + esc(sec.passage) + '</div>';
+          if (sec.script) {
+            state.scripts[sid] = sec.script;
+            html += '<button type="button" class="listen-btn" onclick="window.__examSpeakSection(' + si + ')">🔊 استمع للنص</button> ';
+            html += '<button type="button" class="parent-btn" onclick="window.__examToggleScript(\'' + sid + '\')">📄 نص للولي</button>';
+            html += '<div class="script-box" id="script_' + sid + '">' + esc(sec.script) + '</div>';
+          }
+          if (sec.wordBank) html += '<div class="word-bank">صندوق الكلمات: ' + esc(sec.wordBank.join(" - ")) + '</div>';
+          (sec.questions || []).forEach(function(q, qi) {
+            html += renderQuestion(q, si, qi);
+          });
+          html += '</div>';
+          return html;
+        }).join("") + '<button type="button" id="submitExamBtn" class="secondary" onclick="window.__examSubmit()">✅ تسليم الامتحان</button>';
+      }
+
+      function renderQuestion(q, si, qi) {
+        const id = examId(si, qi, q);
+        const isBlank = q.type === "fill" || q.type === "cloze";
+        let html = '<div class="question" data-qid="' + esc(id) + '" dir="auto">';
+        if (isBlank && q.wordBank) html += '<div class="word-bank">صندوق الكلمات: ' + esc(q.wordBank.join(" - ")) + '</div>';
+        const questionHtml = isBlank ? renderBlanks(q, id) : esc(q.text || "");
+        html += '<p class="question-text"' + (isBlank ? ' style="font-weight:normal"' : '') + '>' + questionHtml + ' <span class="question-marks">(' + marksOf(q) + ' درجة)</span>';
+        if (isAuto(q)) html += ' <span class="type-badge">تصحيح تلقائي</span>';
+        else html += ' <span class="type-badge">إجابة كتابية</span>';
+        html += '</p>';
+        if (q.type === "mcq") {
+          (q.options || []).forEach(function(opt, j) {
+            html += '<label class="option"><input type="radio" name="r_' + esc(id) + '" value="' + j + '" onchange="window.__examSet(\'' + esc(id) + '\', ' + j + ')" /><span>' + esc(opt) + '</span></label>';
+          });
+        } else if (q.type === "tf") {
+          const tfTrue = state.exam && state.exam.lang === "en" ? "True" : "صح";
+          const tfFalse = state.exam && state.exam.lang === "en" ? "False" : "خطأ";
+          html += '<label class="option"><input type="radio" name="r_' + esc(id) + '" value="0" onchange="window.__examSet(\'' + esc(id) + '\', 0)" /><span>' + tfTrue + '</span></label>';
+          html += '<label class="option"><input type="radio" name="r_' + esc(id) + '" value="1" onchange="window.__examSet(\'' + esc(id) + '\', 1)" /><span>' + tfFalse + '</span></label>';
+        } else if (q.type === "fill" || q.type === "cloze") {
+          // النص والفراغات ظهروا فوق بالفعل
+        } else if (q.type === "dictation") {
+          if (q.script) {
+            state.scripts["q_" + id] = q.script;
+            html += '<button type="button" class="listen-btn" onclick="window.__examSpeakQuestion(\'' + esc(id) + '\')">🔊 استمع للإملاء</button> ';
+            html += '<button type="button" class="parent-btn" onclick="window.__examToggleScript(\'q_' + esc(id) + '\')">📄 نص للولي</button>';
+            html += '<div class="script-box" id="script_q_' + esc(id) + '">' + esc(q.script) + '</div>';
+          }
+          html += '<input type="text" placeholder="اكتب ما سمعته هنا" oninput="window.__examSet(\'' + esc(id) + '\', this.value)" />';
+        } else if (q.type === "ordering") {
+          if (q.words) html += '<div class="hint">الكلمات: ' + esc(q.words.join(" / ")) + '</div>';
+          html += '<input type="text" placeholder="اكتب الجملة بالترتيب الصحيح" oninput="window.__examSet(\'' + esc(id) + '\', this.value)" />';
+        } else if (q.type === "written" || q.type === "essay" || q.type === "composition") {
+          if (q.minWords || q.maxWords) html += '<div class="hint">' + (q.minWords ? "من " + q.minWords + " " : "") + (q.maxWords ? "إلى " + q.maxWords + " كلمة" : "") + '</div>';
+          html += '<textarea placeholder="اكتب إجابتك هنا" oninput="window.__examSet(\'' + esc(id) + '\', this.value)"></textarea>';
+        } else if (q.type === "calligraphy") {
+          html += '<div class="hint">✍️ اكتب هذه العبارة على الورق بخط واضح:</div><div class="passage">' + esc(q.answer || q.text || "") + '</div>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function renderBlanks(q, id) {
+        const text = String(q.text || "");
+        if (/\{\{\d+\}\}/.test(text)) {
+          return esc(text).replace(/\{\{(\d+)\}\}/g, function(_, n) {
+            const idx = Number(n) - 1;
+            return '<input class="blank" type="text" oninput="window.__examSetBlank(\'' + esc(id) + '\', ' + idx + ', this.value)" />';
+          });
+        }
+        return esc(text) + ' <input class="blank" type="text" placeholder="الإجابة" oninput="window.__examSetBlank(\'' + esc(id) + '\', 0, this.value)" />';
+      }
+
+      window.__examSet = function(id, value) { state.answers[id] = value; };
+      window.__examSetBlank = function(id, idx, value) {
+        if (!Array.isArray(state.answers[id])) state.answers[id] = [];
+        state.answers[id][idx] = value;
+      };
+      window.__examSubmit = function() { submitExam(false); };
+      window.__examSpeakSection = function(si) {
+        const sec = state.exam && state.exam.sections ? state.exam.sections[si] : null;
+        if (sec && sec.script) speak(sec.script, sec.lang || state.exam.lang || "ar");
+      };
+      window.__examSpeakQuestion = function(id) {
+        const q = allQuestions(state.exam).find(function(x) { return x.id === id; });
+        if (q && q.q.script) speak(q.q.script, q.q.lang || state.exam.lang || "ar");
+      };
+      window.__examToggleScript = function(id) {
+        const el = $("script_" + id);
+        if (el) el.classList.toggle("show");
+      };
+
+      function speak(text, lang) {
+        if (!("speechSynthesis" in window)) {
+          alert("القراءة الصوتية غير متاحة على هذا المتصفح. استخدم زر «نص للولي».");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = String(lang).toLowerCase().indexOf("en") === 0 ? "en-US" : "ar-SA";
+          u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          alert("تعذر تشغيل الصوت. استخدم زر «نص للولي».");
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        function tick() {
+          const remaining = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+          const el = $("examTimer");
+          if (el) el.textContent = String(Math.floor(remaining / 60)).padStart(2, "0") + ":" + String(remaining % 60).padStart(2, "0");
+          if (remaining <= 0) {
+            stopTimer();
+            if (!state.submitted) {
+              alert("انتهى الوقت! سيتم تسليم الامتحان تلقائيًا.");
+              submitExam(true);
+            }
+          }
+        }
+        tick();
+        state.timerId = setInterval(tick, 1000);
+      }
+      function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+
+      function correctFor(q) {
+        if (q.type === "mcq" || q.type === "tf") return q.answer;
+        if (q.type === "fill" || q.type === "cloze") return q.answers;
+        if (q.type === "dictation" || q.type === "ordering") return q.answers;
+        return q.answer;
+      }
+
+      function blanksOf(q) {
+        if (!Array.isArray(q.answers)) return [q.answers];
+        if (q.answers.length === 1 && Array.isArray(q.answers[0])) return [q.answers[0]];
+        return q.answers;
+      }
+      function blankCorrectCount(q, value) {
+        const expected = blanksOf(q);
+        const vals = Array.isArray(value) ? value : [value];
+        let count = 0;
+        expected.forEach(function(e, i) {
+          const variants = Array.isArray(e) ? e : [e];
+          if (variants.some(function(v) { return norm(v) === norm(vals[i]); })) count++;
+        });
+        return count;
+      }
+      function checkAnswer(q, value) {
+        if (q.type === "mcq" || q.type === "tf") return Number(value) === Number(q.answer);
+        if (q.type === "fill" || q.type === "cloze") return blankCorrectCount(q, value) === blanksOf(q).length;
+        if (q.type === "dictation" || q.type === "ordering") {
+          let variants = Array.isArray(q.answers) ? q.answers : [q.answers];
+          if (variants.length === 1 && Array.isArray(variants[0])) variants = variants[0];
+          return variants.some(function(v) { return norm(v) === norm(value); });
+        }
+        return null;
+      }
+      function questionScore(q, value) {
+        if (!isAuto(q)) return 0;
+        if (q.type === "fill" || q.type === "cloze") {
+          const n = blanksOf(q).length;
+          return n ? (blankCorrectCount(q, value) / n) * marksOf(q) : 0;
+        }
+        return checkAnswer(q, value) ? marksOf(q) : 0;
+      }
+
+      function submitExam(auto) {
+        if (!state.started || state.submitted) return;
+        if (!auto && !confirm("تسليم الامتحان؟ لن يمكنك التعديل بعد التسليم.")) return;
+        state.submitted = true;
+        stopTimer();
+        const exam = state.exam;
+        const flat = allQuestions(exam);
+        let score = 0, autoTotal = 0;
+        flat.forEach(function(item) {
+          const q = item.q;
+          if (!isAuto(q)) return;
+          const m = marksOf(q);
+          autoTotal += m;
+          score += questionScore(q, state.answers[item.id]);
+        });
+        state.autoScore = score;
+        state.autoTotal = autoTotal;
+        renderResult(flat, score, autoTotal);
+        saveAttempt(exam, score, autoTotal);
+      }
+
+      function resultQuestionText(q, value) {
+        if (q.type !== "fill" && q.type !== "cloze") return esc(q.text || "");
+        const vals = Array.isArray(value) ? value : [value];
+        return String(q.text || "").split(/(\{\{\d+\}\})/).map(function(part) {
+          const m = part.match(/^\{\{(\d+)\}\}$/);
+          if (!m) return esc(part);
+          const v = vals[Number(m[1]) - 1];
+          return '<span class="ans-inline">' + esc(v && String(v).trim() ? v : "____") + '</span>';
+        }).join("");
+      }
+
+      function answerText(q, value) {
+        if (value == null || value === "") return "لم تجب";
+        if (q.type === "mcq") return (q.options && q.options[Number(value)] != null) ? q.options[Number(value)] : String(value);
+        if (q.type === "tf") {
+          const en = state.exam && state.exam.lang === "en";
+          return Number(value) === 0 ? (en ? "True" : "صح") : (en ? "False" : "خطأ");
+        }
+        if (Array.isArray(value)) return value.filter(function(x) { return x != null && x !== ""; }).join(" / ") || "لم تجب";
+        return String(value);
+      }
+
+      function modelText(q) {
+        if (q.type === "mcq") return (q.options && q.options[Number(q.answer)] != null) ? q.options[Number(q.answer)] : String(q.answer);
+        if (q.type === "tf") {
+          const en = state.exam && state.exam.lang === "en";
+          return Number(q.answer) === 0 ? (en ? "True" : "صح") : (en ? "False" : "خطأ");
+        }
+        if (q.type === "fill" || q.type === "cloze") {
+          const a = Array.isArray(q.answers) ? q.answers : [q.answers];
+          return a.map(function(x) { return Array.isArray(x) ? x[0] : x; }).join(" / ");
+        }
+        if (q.type === "dictation" || q.type === "ordering") {
+          let a = Array.isArray(q.answers) ? q.answers : [q.answers];
+          if (a.length === 1 && Array.isArray(a[0])) a = a[0];
+          return a[0] || "";
+        }
+        return q.answer || "";
+      }
+
+      function renderResult(flat, score, autoTotal) {
+        const exam = state.exam;
+        const official = exam.rawTotal ? ("الدرجة الرسمية: " + exam.rawTotal + (exam.finalTotal ? " (تضرب × " + Math.round((exam.finalTotal / exam.rawTotal) * 100) / 100 + " = " + exam.finalTotal + ")" : "")) : ("الدرجة الكلية: " + state.totalMarks);
+        let html = '<div class="result-head"><h3 style="margin-top:0">✅ تم تسليم الامتحان</h3>';
+        html += '<b>الدرجة الموضوعية (تصحيح تلقائي): ' + score + ' من ' + autoTotal + '</b><br>';
+        html += esc(official) + '<br><span class="hint">الأسئلة الكتابية (مقالي/تعبير/خط) تُراجع مع الإجابة النموذجية أدناه. تُحفظ الدرجة الموضوعية فقط في سجل ولي الأمر.</span></div>';
+        (exam.sections || []).forEach(function(sec, si) {
+          html += '<div class="section-card"><div class="section-head"><span>' + esc(sec.title) + '</span><span class="section-marks">' + sectionMarks(sec) + ' درجة</span></div>';
+          if (sec.script) html += '<div class="passage"><b>نص الاستماع:</b> ' + esc(sec.script) + '</div>';
+          if (sec.passage) html += '<div class="passage">' + esc(sec.passage) + '</div>';
+          (sec.questions || []).forEach(function(q, qi) {
+            const id = examId(si, qi, q);
+            const auto = isAuto(q);
+            const val = state.answers[id];
+            const ok = auto ? checkAnswer(q, val) : null;
+            html += '<div class="result-item"><div class="q">' + resultQuestionText(q, val) + ' <span class="question-marks">(' + marksOf(q) + ' درجة)</span></div>';
+            html += '<div class="hint">إجابتك: ' + esc(answerText(q, val)) + '</div>';
+            if (auto) {
+              if (q.type === "fill" || q.type === "cloze") {
+                const n = blanksOf(q).length;
+                const c = blankCorrectCount(q, val);
+                const earned = questionScore(q, val);
+                const cls = c === n ? "ok" : c > 0 ? "partial" : "bad";
+                const label = c === n ? "✅ صحيحة" : c > 0 ? ("🟡 جزئية: " + c + " من " + n + " فراغات") : "❌ غير صحيحة";
+                html += '<div class="' + cls + '">' + label + ' (' + earned + ' من ' + marksOf(q) + ') — الصحيح: ' + esc(modelText(q)) + '</div>';
+              } else {
+                html += '<div class="' + (ok ? "ok" : "bad") + '">' + (ok ? "✅ صحيحة" : "❌ غير صحيحة") + ' — الصحيح: ' + esc(modelText(q)) + '</div>';
+              }
+            } else {
+              html += '<div class="model"><b>الإجابة النموذجية:</b> ' + esc(modelText(q)) + '</div>';
+            }
+            if (q.explanation) html += '<div class="explain">💡 ' + esc(q.explanation) + '</div>';
+            if (q.type === "dictation" && q.script) html += '<div class="hint"><b>نص الإملاء:</b> ' + esc(q.script) + '</div>';
+            html += '</div>';
+          });
+          html += '</div>';
+        });
+        html += '<button type="button" onclick="location.reload()">🔄 إعادة الامتحان</button>';
+        $("examArea").innerHTML = "";
+        $("examBanner").innerHTML = "";
+        $("examResult").innerHTML = html;
+        window.scrollTo({ top: 300, behavior: "smooth" });
+      }
+
+      function saveAttempt(exam, score, autoTotal) {
+        const name = $("examName").value.trim();
+        if (!name) return;
+        const apiKey = "AIzaSyDGMm_kzmL22EVfH76hylhfGPsVVzFiih8";
+        const url = "https://firestore.googleapis.com/v1/projects/english-eleen/databases/(default)/documents/attempts?key=" + apiKey;
+        const body = {
+          fields: {
+            student: { stringValue: name },
+            grade: { stringValue: exam.grade },
+            subject: { stringValue: exam.subject },
+            mode: { stringValue: "ministry" },
+            examId: { stringValue: exam.id || "" },
+            examTitle: { stringValue: exam.title || "" },
+            score: { doubleValue: Number(score) },
+            total: { doubleValue: Number(autoTotal) },
+            rawTotal: { integerValue: String(exam.rawTotal || 0) },
+            finalTotal: { integerValue: String(exam.finalTotal || 0) },
+            createdAt: { timestampValue: new Date().toISOString() }
+          }
+        };
+        fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+          .then(function(r) { if (!r.ok) console.warn("لم يتم حفظ النتيجة", r.status); })
+          .catch(function(e) { console.warn("لم يتم حفظ النتيجة", e); });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
