@@ -64,6 +64,8 @@
     <div id="examStatus" class="hint"></div>
   </div>
 
+  <div id="studentGate" class="exam-info"></div>
+
   <section>
     <h2>📋 اختر الامتحان</h2>
     <input id="examName" placeholder="اكتب اسم الطالب" />
@@ -120,6 +122,12 @@
       const SUBJECT_LABELS = { english: "إنجليزي", math: "رياضيات", science: "علوم", arabic: "لغة عربية", social: "دراسات اجتماعية", discover: "اكتشف", religion: "التربية الدينية الإسلامية", tech: "التكنولوجيا" };
       const GRADE_LABELS = { g3: "الصف الثالث الابتدائي", g5: "الصف الخامس الابتدائي" };
 
+      let sessionOk = false;
+      let sessionName = "";
+      let sessionUsername = "";
+      let sessionId = "";
+      let sessionGrade = "";
+
       let state = {
         exam: null,
         answers: {},
@@ -172,15 +180,28 @@
           $("examGrade").innerHTML = grades.map(function(g) {
             return '<option value="' + g + '">' + (GRADE_LABELS[g] || g) + '</option>';
           }).join("");
-          const savedGrade = localStorage.getItem("dsh_grade");
+          sessionName = localStorage.getItem("dsh_student_name") || "";
+          sessionUsername = localStorage.getItem("dsh_student_username") || "";
+          sessionId = localStorage.getItem("dsh_student_id") || "";
+          sessionGrade = localStorage.getItem("dsh_student_grade") || "";
+          sessionOk = !!(sessionName && sessionUsername);
+          const savedGrade = (sessionOk && sessionGrade) || localStorage.getItem("dsh_grade");
           if (savedGrade && grades.indexOf(savedGrade) !== -1) $("examGrade").value = savedGrade;
-          $("examName").value = localStorage.getItem("dsh_name") || "";
+          if (sessionOk) {
+            $("examName").value = sessionName;
+            $("examName").readOnly = true;
+            if (sessionGrade && grades.indexOf(sessionGrade) !== -1) $("examGrade").disabled = true;
+            $("studentGate").innerHTML = "👤 مسجل الدخول: <b>" + esc(sessionName) + "</b>";
+          } else {
+            $("examName").disabled = true;
+            $("examName").placeholder = "سجّل الدخول أولًا";
+            $("studentGate").innerHTML = "🔒 لازم تسجّل دخول الطالب أولًا من الصفحة الرئيسية، ثم ترجع هنا. <a href='./index.html'>تسجيل الدخول</a>";
+          }
           fillSubjects();
           $("examGrade").addEventListener("change", fillSubjects);
           $("examSubject").addEventListener("change", showExamInfo);
           $("startExamBtn").addEventListener("click", startExam);
           $("examRefreshBtn").addEventListener("click", function() { location.reload(); });
-          $("examName").addEventListener("input", function() { try { localStorage.setItem("dsh_name", $("examName").value); } catch (e) {} });
         });
       }
 
@@ -201,7 +222,7 @@
           $("startExamBtn").disabled = true;
           return;
         }
-        $("startExamBtn").disabled = false;
+        $("startExamBtn").disabled = !sessionOk;
         const components = (exam.sections || []).map(function(sec) {
           return esc(sec.title) + " (" + sectionMarks(sec) + " درجة)";
         }).join(" — ");
@@ -211,10 +232,11 @@
       }
 
       function startExam() {
+        if (!sessionOk) { alert("سجّل الدخول من الصفحة الرئيسية أولًا."); return; }
         const exam = findExam();
         if (!exam) { alert("لا يوجد امتحان."); return; }
-        const name = $("examName").value.trim();
-        if (!name) { alert("اكتب اسم الطالب أولاً."); return; }
+        const name = sessionName;
+        if (!name) { alert("سجّل الدخول من الصفحة الرئيسية أولًا."); return; }
         state = {
           exam: exam, answers: {}, started: true, submitted: false, timerId: null,
           deadline: Date.now() + (Number(exam.durationMinutes) || 90) * 60000,
@@ -515,6 +537,8 @@
         const body = {
           fields: {
             student: { stringValue: name },
+            studentUsername: { stringValue: sessionUsername || "" },
+            studentId: { stringValue: sessionId || "" },
             grade: { stringValue: exam.grade },
             subject: { stringValue: exam.subject },
             mode: { stringValue: "ministry" },

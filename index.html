@@ -61,6 +61,17 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     .status { font-size: 13px; color: #4a5568; text-align: center; margin-top: 6px; }
     .exam-link { display: block; text-align: center; background: #553c9a; color: #fff; padding: 11px; border-radius: 10px; font-weight: bold; text-decoration: none; font-size: 16px; }
+    .login-box { border: 1px solid #bee3f8; background: #f7fafc; border-radius: 12px; padding: 10px; margin: 8px 0; }
+    .account-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .account-bar b { color: #2b6cb0; }
+    .account-bar button { width: auto; padding: 7px 12px; font-size: 14px; }
+    .hide-option { border: 1px solid #9ae6b4; background: #f0fff4; border-radius: 10px; padding: 10px; margin: 8px 0; }
+    .hide-option input { width: auto; }
+    .student-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .student-actions button { width: auto; flex: 1; min-width: 120px; }
+    .student-list { margin-top: 8px; }
+    .student-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #e2e8f0; padding: 8px 0; }
+    .student-row button { width: auto; padding: 6px 10px; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -70,13 +81,29 @@
   <div class="topbar">
     <div id="updateBanner" class="update-banner"></div>
     <button id="refreshBtn" class="refresh-btn">🔄 تحديث البرنامج (جلب أي أسئلة جديدة)</button>
-    <a class="exam-link" href="./exams.html">📝 امتحانات الترم الأول (وزاري)</a>
+    <a id="examLink" class="exam-link" href="./exams.html" style="display:none;">📝 امتحانات الترم الأول (وزاري)</a>
     <div id="statusText" class="status"></div>
   </div>
 
-  <section>
-    <h2>👩‍🎓 صفحة الطالبة</h2>
-    <input id="studentName" placeholder="اكتبي اسمك الأول" />
+  <section id="loginSection">
+    <h2>👤 دخول الطالب</h2>
+    <div class="login-box">
+      <input id="loginUsername" placeholder="اسم المستخدم" autocomplete="username" />
+      <input id="loginPassword" type="password" placeholder="كلمة السر" autocomplete="current-password" />
+      <button id="loginBtn">تسجيل الدخول</button>
+      <div id="loginMessage" class="hint"></div>
+      <p class="hint">لو ماعندكش حساب، اطلب من ولي الأمر يضيفك من لوحة ولي الأمر.</p>
+      <a class="exam-link" href="#parentSection" style="background:#4a5568;">👨‍👩‍👧 دخول ولي الأمر</a>
+    </div>
+  </section>
+
+  <section id="studentSection" style="display:none">
+    <h2>👩‍🎓 صفحة الطالب</h2>
+    <div id="studentAccountBar" class="subpanel account-bar" style="display:none">
+      <div>👤 الطالب: <b id="studentDisplayName"></b></div>
+      <button id="logoutBtn" class="secondary">🚪 تسجيل خروج</button>
+    </div>
+    <input id="studentName" placeholder="اسم الطالب" style="display:none" />
     <select id="gradeSelect"></select>
     <div id="assignmentsArea"></div>
     <select id="subjectSelect"></select>
@@ -89,6 +116,11 @@
       <option value="100">100 سؤال</option>
       <option value="all">كل الأسئلة</option>
     </select>
+    <label class="hide-option">
+      <input type="checkbox" id="hideSolved" />
+      <span>عدم عرض الأسئلة التي حُلّت سابقًا (جاوبتها صح)</span>
+    </label>
+    <div id="hideSolvedInfo" class="hint"></div>
     <button id="startBtn">ابدأ الاختبار</button>
     <button id="reviewBtn" class="secondary">📝 راجع أخطائي</button>
     <div id="modeBanner"></div>
@@ -96,11 +128,21 @@
     <div id="resultArea"></div>
   </section>
 
-  <section>
+  <section id="parentSection">
     <h2>👨‍👩‍👧 لوحة ولي الأمر</h2>
     <input id="pinInput" type="password" inputmode="numeric" placeholder="كلمة السر (PIN)" />
     <button id="parentBtn">دخول لوحة ولي الأمر</button>
     <div id="parentPanel" style="display:none">
+      <h3>👥 الطلاب (حسابات الدخول)</h3>
+      <div class="subpanel">
+        <input id="sName" placeholder="اسم الطالب الظاهر" />
+        <input id="sUsername" placeholder="اسم المستخدم (حروف إنجليزية/أرقام)" autocomplete="off" />
+        <input id="sPassword" type="password" placeholder="كلمة السر" autocomplete="new-password" />
+        <select id="sGrade"></select>
+        <button id="addStudentBtn">إضافة طالب</button>
+        <div id="addStudentResult"></div>
+        <div id="studentsList" class="student-list"></div>
+      </div>
       <h3>📤 إرسال امتحان للطالب</h3>
       <div class="subpanel">
         <input id="pName" list="studentNames" placeholder="اسم الطالب (اتركه فارغًا لكل طلبة الصف)" />
@@ -186,6 +228,7 @@
     const db = getFirestore(app);
     const ATTEMPTS_COL = collection(db, "attempts");
     const ASSIGNMENT_KIND = "assignment";
+    const STUDENT_KIND = "student";
     const PARENT_PIN = "735296";
     const REPO_API_URL = "https://api.github.com/repos/ronalcigar-tech/english-eleen/commits/main";
 
@@ -265,6 +308,12 @@
     let parentAssignmentsUnsub = null;
     let assignmentsLoaded = false;
     let assignmentSeenIds = new Set();
+    let currentStudent = null;
+    let solvedIds = new Set();
+    let solvedLoaded = false;
+    let solvedLoadPromise = null;
+    let parentStudents = [];
+    const hideSolvedKey = (a) => `dsh_hide_solved_${String((a && (a.usernameLower || a.username)) || "").toLowerCase()}`;
 
     function shuffle(arr) {
       const a = [...arr];
@@ -352,9 +401,10 @@
     }
 
     function setControls(disabled) {
-      ["studentName", "gradeSelect", "subjectSelect", "topicSelect", "countSelect", "startBtn", "reviewBtn"].forEach((id) => {
+      const locked = currentStudent ? ["studentName", "gradeSelect"] : [];
+      ["studentName", "gradeSelect", "subjectSelect", "topicSelect", "countSelect", "startBtn", "reviewBtn", "hideSolved"].forEach((id) => {
         const el = $(id);
-        if (el) el.disabled = disabled;
+        if (el) el.disabled = disabled || locked.includes(id);
       });
     }
 
@@ -383,6 +433,183 @@
       const subject = $("subjectSelect").value;
       const topics = [...new Set(QUESTION_BANK.filter(q => q.grade === grade && q.subject === subject).map(q => q.topic))];
       $("topicSelect").innerHTML = `<option value="all">كل الأقسام</option>` + topics.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+    }
+
+    /* ---------------- حساب الطالب وتسجيل الدخول ---------------- */
+    async function hashPassword(username, password) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error("المتصفح لا يدعم تشفير كلمة السر");
+      const raw = new TextEncoder().encode(String(username).trim().toLowerCase() + ":" + String(password));
+      const buf = await window.crypto.subtle.digest("SHA-256", raw);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function getStudentAccounts() {
+      const snap = await getDocs(query(ATTEMPTS_COL, where("kind", "==", STUDENT_KIND)));
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+    }
+
+    async function findStudentByUsername(username) {
+      const accounts = await getStudentAccounts();
+      const u = String(username || "").trim().toLowerCase();
+      return accounts.find((a) => String(a.usernameLower || a.username || "").toLowerCase() === u) || null;
+    }
+
+    function loginMsg(text, bad) {
+      const el = $("loginMessage");
+      if (!el) return;
+      el.textContent = text || "";
+      el.className = "hint" + (bad ? " bad" : "");
+    }
+
+    function clearStudentSession() {
+      ["dsh_student_username", "dsh_student_name", "dsh_student_grade", "dsh_student_id", "dsh_name", "dsh_grade"].forEach((k) => {
+        try { localStorage.removeItem(k); } catch {}
+      });
+      currentStudent = null;
+      solvedIds = new Set();
+      solvedLoaded = false;
+      solvedLoadPromise = null;
+    }
+
+    function showLogin(message) {
+      $("loginSection").style.display = "";
+      $("studentSection").style.display = "none";
+      $("examLink").style.display = "none";
+      $("studentAccountBar").style.display = "none";
+      const nameEl = $("studentName");
+      if (nameEl) { nameEl.disabled = false; nameEl.value = ""; }
+      const gradeEl = $("gradeSelect");
+      if (gradeEl) gradeEl.disabled = false;
+      setControls(false);
+      if (message) loginMsg(message, true);
+    }
+
+    function enterStudent(account) {
+      if (!account) return;
+      currentStudent = account;
+      const username = String(account.usernameLower || account.username || "").toLowerCase();
+      storeSet("dsh_student_username", username);
+      storeSet("dsh_student_name", account.name || "");
+      storeSet("dsh_student_grade", account.grade || "");
+      storeSet("dsh_student_id", account.id || "");
+      storeSet("dsh_name", account.name || "");
+      storeSet("dsh_grade", account.grade || "");
+      $("loginSection").style.display = "none";
+      $("studentSection").style.display = "";
+      $("examLink").style.display = "";
+      $("studentAccountBar").style.display = "";
+      $("studentDisplayName").textContent = account.name || "";
+      const nameEl = $("studentName");
+      if (nameEl) { nameEl.value = account.name || ""; nameEl.disabled = true; }
+      const gradeEl = $("gradeSelect");
+      if (gradeEl) {
+        if (account.grade) gradeEl.value = account.grade;
+        gradeEl.disabled = true;
+      }
+      const hide = $("hideSolved");
+      if (hide) hide.checked = storeGet(hideSolvedKey(account)) === "1";
+      loadSubjects();
+      listenStudentAssignments();
+      renderAssignments();
+      setControls(false);
+      loadSolvedIds(account);
+      updateHideSolvedHint();
+      loginMsg("");
+      $("loginUsername").value = "";
+      $("loginPassword").value = "";
+    }
+
+    async function autoLogin() {
+      const username = storeGet("dsh_student_username");
+      if (!username) { showLogin(); return; }
+      try {
+        const account = await findStudentByUsername(username);
+        if (!account) { clearStudentSession(); showLogin("الحساب مش موجود. اطلب من ولي الأمر يضيفك من جديد."); return; }
+        enterStudent(account);
+      } catch (e) {
+        console.error(e);
+        clearStudentSession();
+        showLogin("تعذر التحقق من الحساب. حاول مرة أخرى.");
+      }
+    }
+
+    async function loginStudent() {
+      const username = $("loginUsername").value.trim();
+      const password = $("loginPassword").value;
+      if (!username || !password) { loginMsg("اكتب اسم المستخدم وكلمة السر", true); return; }
+      const btn = $("loginBtn");
+      btn.disabled = true;
+      loginMsg("جاري التحقق...");
+      try {
+        const account = await findStudentByUsername(username);
+        if (!account) { loginMsg("اسم المستخدم أو كلمة السر غير صحيحة", true); return; }
+        const h = await hashPassword(username, password);
+        if (h !== account.passwordHash) { loginMsg("اسم المستخدم أو كلمة السر غير صحيحة", true); return; }
+        enterStudent(account);
+      } catch (e) {
+        console.error(e);
+        loginMsg("تعذر تسجيل الدخول. حاول مرة أخرى.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function logoutStudent() {
+      if (state.questions.length) { alert("خلص الاختبار الحالي أولًا ثم سجّل الخروج."); return; }
+      clearStudentSession();
+      showLogin();
+      $("loginUsername").focus();
+    }
+
+    function hideSolvedKeyOf(account) {
+      return hideSolvedKey(account);
+    }
+
+    function updateHideSolvedHint() {
+      const el = $("hideSolvedInfo");
+      if (!el) return;
+      if (!currentStudent) { el.textContent = ""; return; }
+      if (!solvedLoaded) { el.textContent = "جاري تحميل الأسئلة المحلولة..."; return; }
+      el.textContent = solvedIds.size
+        ? `عدد الأسئلة التي جاوبتها صح: ${solvedIds.size} — لما تفعّل الخيار هنستبعدها من التدريب والامتحان.`
+        : "لسه مفيش أسئلة جاوبتها صح.";
+    }
+
+    function loadSolvedIds(account) {
+      solvedIds = new Set();
+      solvedLoaded = false;
+      solvedLoadPromise = (async () => {
+        try {
+          const bankIds = new Set(QUESTION_BANK.map((q) => q.id));
+          const snap = await getDocs(query(ATTEMPTS_COL, where("grade", "==", account.grade)));
+          const attempts = snap.docs.map((d) => d.data()).filter((x) =>
+            x.kind !== ASSIGNMENT_KIND && x.kind !== STUDENT_KIND &&
+            x.student && nameMatches(x.student, account.name)
+          );
+          attempts.forEach((a) => {
+            const qids = Array.isArray(a.questionIds) ? a.questionIds : [];
+            const ans = Array.isArray(a.answers) ? a.answers : [];
+            const key = Array.isArray(a.answerKey) ? a.answerKey : null;
+            if (!key) return;
+            qids.forEach((qid, i) => {
+              if (ans[i] === key[i] && bankIds.has(qid)) solvedIds.add(qid);
+            });
+          });
+        } catch (e) {
+          console.error(e);
+        } finally {
+          solvedLoaded = true;
+          updateHideSolvedHint();
+        }
+      })();
+      return solvedLoadPromise;
+    }
+
+    async function ensureSolvedLoaded() {
+      if (solvedLoaded) return;
+      if (solvedLoadPromise) {
+        try { await solvedLoadPromise; } catch {}
+      }
     }
 
     /* ---------------- طالب: امتحانات ولي الأمر ---------------- */
@@ -462,7 +689,7 @@
       if (a) startAssignment(a);
     };
 
-    function startAssignment(a) {
+    async function startAssignment(a) {
       if (state.questions.length) { alert("خلصي الاختبار الحالي أولاً"); return; }
       const name = $("studentName").value.trim();
       if (!name) { alert("اكتبي اسمك الأول أولاً"); return; }
@@ -470,11 +697,19 @@
       if (isAssignmentDone(a.id)) { alert("تم تسليم هذا الامتحان بالفعل"); return; }
       const startMs = tsToMs(a.startAt);
       if (Date.now() < startMs) { alert("الامتحان لسه مش متاح. يبدأ: " + formatDateTime(a.startAt)); return; }
+      if ($("hideSolved").checked) await ensureSolvedLoaded();
       let qs = QUESTION_BANK.filter(q => q.grade === a.grade && q.subject === a.subject);
       if (a.topic && a.topic !== "all") qs = qs.filter(q => q.topic === a.topic);
+      let hiddenCount = 0;
+      if ($("hideSolved").checked) {
+        const before = qs.length;
+        qs = qs.filter(q => !solvedIds.has(q.id));
+        hiddenCount = before - qs.length;
+      }
       const wanted = Math.max(1, Number(a.count) || 1);
       qs = shuffle(qs).slice(0, wanted);
-      if (!qs.length) { alert("لا توجد أسئلة لهذا الامتحان"); return; }
+      if (!qs.length) { alert("مفيش أسئلة متاحة. لو الخيار مفعّل، يعني كل أسئلة الامتحان جاوبتها صح قبل كده."); return; }
+      if (hiddenCount) showToast(`تم استبعاد ${hiddenCount} سؤالًا جاوبته صح. المتاح ${qs.length} سؤالًا.`);
       qs = qs.map(prepareQuestion);
       const duration = Math.max(1, Number(a.durationMinutes) || 1);
       beginQuiz({ name, grade: a.grade, subject: a.subject, topic: a.topic || "all", qs, mode: "exam", assignment: a, deadline: Date.now() + duration * 60000 });
@@ -529,7 +764,7 @@
       if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
     }
 
-    function startQuiz() {
+    async function startQuiz() {
       if (state.questions.length) { alert("خلصي الاختبار الحالي أولاً"); return; }
       const name = $("studentName").value.trim();
       if (!name) { alert("اكتبي اسمك الأول أولاً"); return; }
@@ -537,11 +772,19 @@
       const subject = $("subjectSelect").value;
       const topic = $("topicSelect").value;
       const count = $("countSelect").value;
+      if ($("hideSolved").checked) await ensureSolvedLoaded();
       let qs = QUESTION_BANK.filter(q => q.grade === grade && q.subject === subject);
       if (topic !== "all") qs = qs.filter(q => q.topic === topic);
+      let hiddenCount = 0;
+      if ($("hideSolved").checked) {
+        const before = qs.length;
+        qs = qs.filter(q => !solvedIds.has(q.id));
+        hiddenCount = before - qs.length;
+      }
       qs = shuffle(qs);
       if (count !== "all") qs = qs.slice(0, parseInt(count, 10));
-      if (!qs.length) { alert("لا توجد أسئلة لهذا الاختيار"); return; }
+      if (!qs.length) { alert("مفيش أسئلة متاحة. لو الخيار مفعّل، يعني كل أسئلة الاختيار ده جاوبتها صح قبل كده."); return; }
+      if (hiddenCount) showToast(`تم استبعاد ${hiddenCount} سؤالًا جاوبته صح. المتاح ${qs.length} سؤالًا.`);
       qs = qs.map(prepareQuestion);
       beginQuiz({ name, grade, subject, topic, qs, mode: "practice" });
     }
@@ -610,6 +853,8 @@
       try {
         const payload = {
           student: metaNow.student,
+          studentUsername: currentStudent ? String(currentStudent.usernameLower || currentStudent.username || "") : "",
+          studentId: currentStudent ? String(currentStudent.id || "") : "",
           grade: metaNow.grade,
           subject: metaNow.subject,
           topic: metaNow.topic,
@@ -628,6 +873,11 @@
         await addDoc(ATTEMPTS_COL, payload);
         saved = true;
         if (metaNow.mode === "exam" && metaNow.assignment) markAssignmentDone(metaNow.assignment.id);
+        if (currentStudent) {
+          qs.forEach((q, i) => { if (answers[i] === q.answer) solvedIds.add(q.id); });
+          solvedLoaded = true;
+          updateHideSolvedHint();
+        }
       } catch (e) {
         console.error(e);
         alert("تم التصحيح لكن لم يتم حفظ النتيجة في السحابة.");
@@ -673,7 +923,7 @@
       let started = false;
       try {
         const snap = await getDocs(query(ATTEMPTS_COL, where("grade", "==", grade)));
-        const attempts = snap.docs.map(d => d.data()).filter(x => x.kind !== ASSIGNMENT_KIND && x.student && nameMatches(x.student, name));
+        const attempts = snap.docs.map(d => d.data()).filter(x => x.kind !== ASSIGNMENT_KIND && x.kind !== STUDENT_KIND && x.student && nameMatches(x.student, name));
         attempts.sort((a, b) => tsToMs(b.createdAt) - tsToMs(a.createdAt));
         const latest = new Map();
         attempts.forEach((a) => {
@@ -710,6 +960,7 @@
     function initParentForm() {
       const grades = [...new Set(QUESTION_BANK.map(q => q.grade))];
       $("pGrade").innerHTML = grades.map(g => `<option value="${g}">${GRADE_LABELS[g] || g}</option>`).join("");
+      $("sGrade").innerHTML = grades.map(g => `<option value="${g}">${GRADE_LABELS[g] || g}</option>`).join("");
       fillParentSubjects();
       $("pStart").value = localInputValue(new Date(Date.now() + 15 * 60000));
       updateAvailable();
@@ -816,7 +1067,10 @@
       try {
         const q = query(ATTEMPTS_COL, orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
-        const attempts = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.kind !== ASSIGNMENT_KIND);
+        const attempts = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.kind !== ASSIGNMENT_KIND && x.kind !== STUDENT_KIND);
+        const names = new Set(attempts.map(x => x.student).filter(Boolean));
+        (parentStudents || []).forEach(s => { if (s.name) names.add(s.name); });
+        $("studentNames").innerHTML = [...names].map(n => `<option value="${esc(n)}"></option>`).join("");
         if (!attempts.length) {
           $("attemptsList").innerHTML = "<p>لا توجد محاولات مسجلة بعد.</p>";
           return;
@@ -828,19 +1082,94 @@
           const assign = x.assignmentName ? ` — ${esc(x.assignmentName)}` : x.examTitle ? ` — ${esc(x.examTitle)}` : "";
           return `<div class="attempt"><div class="meta">${esc(meta)}${assign}</div><div><b>${esc(x.student)}</b> — <span class="badge">${x.score}/${x.total}</span></div><small>${esc(time)}</small></div>`;
         }).join("");
-        const names = [...new Set(attempts.map(x => x.student).filter(Boolean))];
-        $("studentNames").innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join("");
       } catch (e) {
         console.error(e);
         $("attemptsList").innerHTML = `<p class="bad">حدث خطأ في تحميل النتائج.</p>`;
       }
     }
 
+    async function loadParentStudents() {
+      try {
+        parentStudents = await getStudentAccounts();
+        $("studentsList").innerHTML = parentStudents.length
+          ? parentStudents.map((s) => `
+              <div class="student-row">
+                <div><b>${esc(s.name)}</b><div class="hint">${esc(s.username)} — ${esc(GRADE_LABELS[s.grade] || s.grade || "")}</div></div>
+                <button class="secondary" onclick="window.__deleteStudent('${s.id}')">حذف</button>
+              </div>`).join("")
+          : `<p class="hint">لا يوجد طلاب. أضف حسابًا للطالب الأول.</p>`;
+        const names = new Set(([...$("studentNames").options] || []).map(o => o.value).filter(Boolean));
+        parentStudents.forEach(s => { if (s.name) names.add(s.name); });
+        $("studentNames").innerHTML = [...names].map(n => `<option value="${esc(n)}"></option>`).join("");
+      } catch (e) {
+        console.error(e);
+        $("studentsList").innerHTML = `<p class="bad">تعذر تحميل حسابات الطلاب.</p>`;
+      }
+    }
+
+    async function addStudent() {
+      const name = $("sName").value.trim();
+      const username = $("sUsername").value.trim();
+      const password = $("sPassword").value;
+      const grade = $("sGrade").value;
+      if (!name) { alert("اكتب اسم الطالب"); return; }
+      if (!/^[A-Za-z0-9_.-]{3,30}$/.test(username)) { alert("اسم المستخدم: 3 إلى 30 حرفًا إنجليزيًا/أرقامًا فقط"); return; }
+      if (password.length < 4) { alert("كلمة السر 4 أحرف على الأقل"); return; }
+      if (!grade) { alert("اختر الصف"); return; }
+      const btn = $("addStudentBtn");
+      btn.disabled = true;
+      $("addStudentResult").textContent = "جاري الإضافة...";
+      try {
+        const accounts = await getStudentAccounts();
+        const u = username.toLowerCase();
+        if (accounts.some(a => String(a.usernameLower || a.username || "").toLowerCase() === u)) {
+          $("addStudentResult").innerHTML = `<p class="bad">اسم المستخدم مستخدم بالفعل.</p>`;
+          return;
+        }
+        if (accounts.some(a => normalizeName(a.name) === normalizeName(name))) {
+          $("addStudentResult").innerHTML = `<p class="bad">يوجد طالب مسجل بنفس الاسم.</p>`;
+          return;
+        }
+        const h = await hashPassword(username, password);
+        await addDoc(ATTEMPTS_COL, {
+          kind: STUDENT_KIND,
+          name,
+          username,
+          usernameLower: u,
+          passwordHash: h,
+          grade,
+          createdAt: serverTimestamp()
+        });
+        $("addStudentResult").innerHTML = `<p class="ok">تم إضافة الطالب ✅ يقدر يسجل دخول باسم المستخدم وكلمة السر.</p>`;
+        $("sName").value = "";
+        $("sUsername").value = "";
+        $("sPassword").value = "";
+        await loadParentStudents();
+      } catch (e) {
+        console.error(e);
+        $("addStudentResult").innerHTML = `<p class="bad">تعذر إضافة الطالب. حاول مرة أخرى.</p>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    window.__deleteStudent = async (id) => {
+      if (!confirm("حذف حساب الطالب؟ المحاولات السابقة هتفضل موجودة.")) return;
+      try {
+        await deleteDoc(doc(db, "attempts", id));
+        await loadParentStudents();
+      } catch (e) {
+        console.error(e);
+        alert("تعذر حذف الحساب.");
+      }
+    };
+
     function loadParent() {
       if ($("pinInput").value !== PARENT_PIN) { alert("كلمة السر غير صحيحة"); return; }
       $("parentPanel").style.display = "";
       loadParentAttempts();
       listenParentAssignments();
+      loadParentStudents();
     }
 
     window.__deleteAssignment = async (id) => {
@@ -863,6 +1192,15 @@
         storeSet("dsh_name", $("studentName").value);
         renderAssignments();
       });
+      $("loginBtn").addEventListener("click", loginStudent);
+      $("loginPassword").addEventListener("keydown", (e) => { if (e.key === "Enter") loginStudent(); });
+      $("loginUsername").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginPassword").focus(); });
+      $("logoutBtn").addEventListener("click", logoutStudent);
+      $("hideSolved").addEventListener("change", () => {
+        if (currentStudent) storeSet(hideSolvedKey(currentStudent), $("hideSolved").checked ? "1" : "0");
+        updateHideSolvedHint();
+      });
+      $("addStudentBtn").addEventListener("click", addStudent);
       $("gradeSelect").addEventListener("change", () => {
         storeSet("dsh_grade", $("gradeSelect").value);
         loadSubjects();
@@ -882,6 +1220,7 @@
 
       initParentForm();
       loadGrades();
+      await autoLogin();
       setInterval(() => {
         if (!state.questions.length) renderAssignments();
       }, 30000);
